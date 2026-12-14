@@ -27,6 +27,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 button.ghost{background:#e9edf3;box-shadow:0 4px 0 #8d96a5}
 kbd{font:700 12px Rubik,sans-serif;background:rgba(0,0,0,.25);padding:1px 6px;border-radius:5px;margin-left:4px}
 #speed{position:fixed;left:12px;bottom:12px;min-width:160px}
+#alt{position:fixed;left:12px;bottom:166px;min-width:160px;padding-top:8px;padding-bottom:8px}#alt .al{font-size:12px;font-weight:700;color:var(--mut);letter-spacing:.06em}#altv{font-weight:800;font-size:30px;line-height:1.1}#altv small{font-size:15px;font-weight:500;color:var(--mut);margin-left:4px}#alts{font-size:13px;color:var(--mut)}
+@media(max-width:600px){#alt{bottom:226px;min-width:0;padding:6px 10px}#alt .al{font-size:10px}#altv{font-size:20px}#alts{display:none}}
 #spd{font-weight:800;font-size:52px;line-height:1}#spd small{font-size:16px;font-weight:500;color:var(--mut);margin-left:4px}
 #sub{font-size:13px;color:var(--mut)}#top2{font-size:13px;color:var(--mut);margin-top:3px}#wxline{font-size:13px;font-weight:700;margin-top:3px}
 #wipers{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;display:none}
@@ -73,10 +75,10 @@ select:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <canvas id="c"></canvas>
 <canvas id="wipers"></canvas>
 <div id="top">
-  <div class="tile brand">Blockyard Crash<small id="carname">Tesla Model 3 · 300 × 300 block world</small></div>
+  <div class="tile brand">Blockyard Crash<small id="carname">Tesla Model 3 · 350 × 350 block world</small></div>
   <button id="bRepair">Repair <kbd>R</kbd></button>
   <button id="bCar" class="ghost">Next car <kbd>N</kbd></button>
-  <select id="goSel" aria-label="Go to a place"><option value="">Go to…</option><option value="hwy">Highway start (H)</option><option value="lot">Crash lot (L)</option><option value="twr">Tower (B)</option><option value="forest">Forest trail</option><option value="pond">Pond and pier</option><option value="cats">Cat garden</option><option value="city">City</option></select>
+  <select id="goSel" aria-label="Go to a place"><option value="">Go to…</option><option value="hwy">Highway start (H)</option><option value="lot">Crash lot (L)</option><option value="twr">Tower (B)</option><option value="forest">Forest trails</option><option value="cliff">The cliff</option><option value="pond">Pond and pier</option><option value="cats">Cat garden</option><option value="city">City</option></select>
   <select id="wxSel" aria-label="Weather"><option value="clear">☀️ Clear</option><option value="rain">🌧️ Rain</option><option value="storm">⛈️ Thunderstorm</option><option value="snow">❄️ Snow</option><option value="hail">🧊 Hail</option><option value="tornado">🌪️ Tornado</option></select>
   <button id="bWxRand" class="ghost" aria-label="Random weather">🎲<span class="lbl"> Random weather</span> <kbd>X</kbd></button>
   <button id="bHonk" class="ghost">Honk <kbd>Q</kbd></button>
@@ -85,6 +87,7 @@ select:focus-visible{outline:3px solid #fff;outline-offset:2px}
   <button id="bProps" class="ghost">Reset props <kbd>T</kbd></button>
   <button id="bMute" class="ghost">Sound on <kbd>M</kbd></button>
 </div>
+<div id="alt" class="tile"><div class="al">ALTITUDE</div><div id="altv">0<small>ft</small></div><div id="alts">0 blocks up</div></div>
 <div id="speed" class="tile"><div id="spd">0<small>km/h</small></div><div id="sub"><span id="gear">P</span><span id="mph">0 mph</span></div><div id="top2">Top 0 km/h · best jump 0 m</div><div id="wxline">☀️ Clear</div></div>
 <div id="dmg" class="tile">
   <h3>Damage</h3>
@@ -110,7 +113,7 @@ select:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <div id="start">
   <div class="card">
     <h1>Blockyard <span>Crash</span></h1>
-    <p>A 300 × 300 block world with a long highway and jump ramp, a crash lot, a 10-storey tower with an open roof, a forest with a rough dirt trail, a pond with a pier to drive off, a city with traffic lights, and a garden where a family of cats lives. Crash hard enough and cars catch fire. Pick the weather: rain, thunderstorm, snow, hail or a tornado.</p>
+    <p>A 350 × 350 block world with a long highway and jump ramp, a crash lot, a 10-storey tower with an open roof, a hilly forest with winding, branching dirt trails and a big cliff to climb and drive off, a pond with a pier to drive off, a city with traffic lights, and a garden where a family of cats lives. Crash hard enough and cars catch fire. Pick the weather: rain, thunderstorm, snow, hail or a tornado.</p>
     <div style="font-size:14px;font-weight:700">Car</div>
     <div id="cars"></div>
     <div style="font-size:14px;font-weight:700">Paint</div>
@@ -152,8 +155,8 @@ const tex=(w,h,draw,rx=1,ry=1)=>{const c=document.createElement('canvas');c.widt
 const mat=(c,o={})=>new THREE.MeshLambertMaterial(Object.assign({color:c},o));
 function box(w,h,d,m,x,y,z,ry=0,parent=scene){const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);b.rotation.y=ry;b.castShadow=b.receiveShadow=true;parent.add(b);return b;}
 
-// ---------- world: 300 x 300 blocks of 4 m = 1200 m x 1200 m ----------
-const WX=600,WZ=600,PI=Math.PI;
+// ---------- world: 350 x 350 blocks of 4 m = 1400 m x 1400 m ----------
+const WX=700,WZ=700,PI=Math.PI;
 // pond: wobbly shoreline, sloping banks, 3.4 m deep; water surface at WL
 const PX=340,PZ=-230,PR=55,WL=-0.4,pondR=a=>PR+6*Math.sin(3*a)+4*Math.sin(5*a+1);
 function pondG(x,z){const dx=x-PX,dz=z-PZ;if(Math.abs(dx)>PR+11||Math.abs(dz)>PR+11)return 0;const d=Math.hypot(dx,dz),R=pondR(Math.atan2(dz,dx));if(d>=R)return 0;const t=R-d;return -Math.min(3.4,t<2?t*0.35:0.7+(t-2)*0.45);}
@@ -202,16 +205,29 @@ const RAMPS=[];
 const TW={x0:-92,x1:-32,z0:-30,z1:30,h:32},EL={x0:-66.5,x1:-57.5,z0:-30,z1:-16,y:0,state:'down',t:0,armed:true,away:0};
 const inTower=(x,z)=>x>TW.x0&&x<TW.x1&&z>TW.z0&&z<TW.z1,inBay=(x,z)=>x>EL.x0&&x<EL.x1&&z>EL.z0&&z<EL.z1;
 // highest surface at or just below height y
-const PLATS=[],TR={x0:-385,x1:-375,z0:90,z1:544},FOR={x0:-525,x1:-245,z0:105,z1:525};
-// the forest trail is bumpy: low, overlapping waves along it
-function bump(x,z){const e=Math.min(1,(x-TR.x0+0.5)/1.5,(TR.x1+0.5-x)/1.5,(z-TR.z0)/3,(TR.z1-z)/3);if(e<=0)return 0;
-  return e*(0.08*(1+Math.sin(z*1.15+Math.sin(z*0.21)*2.5))+0.055*(1+Math.sin(z*2.9+x*1.7))+0.05*(1+Math.sin(z*0.37+1.3)));}
-function surfMu(x,z){if(x>TR.x0-0.5&&x<TR.x1+0.5&&z>TR.z0&&z<TR.z1)return 0.75;if(x>FOR.x0&&x<FOR.x1&&z>FOR.z0&&z<FOR.z1)return 0.62;return 1;}
+const PLATS=[],FOR={x0:-640,x1:-244,z0:104,z1:640};
+// forest ground: rolling hills plus a cliff (ramp up from the south, flat top, sheer drop to the north and on both sides)
+const CF={x0:-632,x1:-580,zs:200,zt:470,ze:560,h:50};
+const inFor=(x,z)=>x>FOR.x0&&x<FOR.x1&&z>FOR.z0&&z<FOR.z1;
+function hillsH(x,z){const e=clamp(Math.min(x-FOR.x0,FOR.x1-x,z-FOR.z0,FOR.z1-z)/35,0,1),sm=e*e*(3-2*e);
+  return 1.3*sm*(5*(0.5+0.5*Math.sin(x*0.019+1.3)*Math.sin(z*0.023+0.4))+3*(0.5+0.5*Math.sin(x*0.041+z*0.029+2))+1.2*(0.5+0.5*Math.sin(x*0.083-z*0.061)));}
+function cliffH(x,z){if(x<CF.x0||x>CF.x1||z<CF.zs||z>CF.ze)return 0;const t=clamp((z-CF.zs)/(CF.zt-CF.zs),0,1);return CF.h*(t<0.08?t*t/0.16:t-0.04)/0.96;}
+const HGS=2,HNX=(FOR.x1-FOR.x0)/HGS,HNZ=(FOR.z1-FOR.z0)/HGS,HG0=new Float32Array((HNX+1)*(HNZ+1)),TDN0=FOR.x1-FOR.x0+1,TDNZ=FOR.z1-FOR.z0+1,TRAILS=[];
+let HG=null,TD=null,hillMat=null,trailMat=null;
+function hillAt(x,z){if(!HG)return 0;const u=(x-FOR.x0)/HGS,v=(z-FOR.z0)/HGS;if(u<0||v<0||u>=HNX||v>=HNZ)return 0;const i=u|0,j=v|0,fu=u-i,fv=v-j,k=j*(HNX+1)+i;
+  return (HG[k]*(1-fu)+HG[k+1]*fu)*(1-fv)+(HG[k+HNX+1]*(1-fu)+HG[k+HNX+2]*fu)*fv;}
+// downhill-to-uphill direction (for hitting a cliff face)
+function hillN(x,z){const gx=hillAt(x+1.5,z)-hillAt(x-1.5,z),gz=hillAt(x,z+1.5)-hillAt(x,z-1.5),l=Math.hypot(gx,gz)||1;return[gx/l,gz/l];}
+function tdist(x,z){if(!TD)return 99;const i=Math.round(x-FOR.x0),j=Math.round(z-FOR.z0);if(i<0||j<0||i>=TDN0||j>=TDNZ)return 99;return TD[j*TDN0+i]/10;}
+// the trails are bumpy: low, overlapping waves
+function tBumpRaw(x,z){return 0.08*(1+Math.sin(x*0.9+Math.sin(z*0.3)*2))+0.06*(1+Math.sin(z*0.85+x*0.4))+0.04*(1+Math.sin(x*0.37-z*0.5+1.3));}
+function tBump(x,z){const d=tdist(x,z);return d>=3.8?0:tBumpRaw(x,z)*clamp((3.8-d)/1,0,1);}
+function surfMu(x,z){if(inFor(x,z)){if(tdist(x,z)<3.6)return 0.75;if(x>CF.x0&&x<CF.x1&&z>CF.zs&&z<CF.ze)return 0.9;return 0.62;}return 1;}
 function groundAt(x,z,y=0){
   if(inTower(x,z)){if(inBay(x,z))return EL.y<=y+0.6?EL.y:0;return TW.h<=y+0.6?TW.h:0;}
   for(const r of RAMPS)if(x>r.x0&&x<r.x1&&z>r.z0&&z<r.z1)return r.h*(r.dir==='x'?(x-r.x0)/(r.x1-r.x0):(z-r.z0)/(r.z1-r.z0));
   for(const p of PLATS)if(x>p.x0&&x<p.x1&&z>p.z0&&z<p.z1&&p.h<=y+0.6)return p.h;
-  if(x>TR.x0-0.5&&x<TR.x1+0.5&&z>TR.z0&&z<TR.z1)return bump(x,z);
+  if(HG&&inFor(x,z))return hillAt(x,z)+tBump(x,z);
   return pondG(x,z);}
 const rampTex=tex(128,128,(g,w,h)=>{g.fillStyle='#2f6fe0';g.fillRect(0,0,w,h);g.fillStyle='#ffd23f';for(let i=-2;i<4;i++){g.beginPath();g.moveTo(i*48,h);g.lineTo(i*48+24,h);g.lineTo(i*48+64+24,0);g.lineTo(i*48+64,0);g.fill();}});
 function addRamp(x0,x1,z0,z1,h,dir,back=true){
@@ -249,8 +265,8 @@ road(LX-5,HZ1,LX+5,LZ-49,'r2');road(LX+39,LZ+49,LX+49,80,'r2');road(LX+39,80,210
 road(-15,-35,55,35,'pad');road(15,35,25,80,'r2');road(15,HZ1,25,-35,'r2');
 road(-67,HZ1,-57,TW.z0,'r2');
 // long roads out to the new areas, and a ring road round the edge of the world
-road(-385,80,LX+39,90,'r2');road(15,90,25,544,'r2');road(210,30,544,40,'r2');road(-305,-544,-295,HZ0,'r2');
-road(-556,544,556,556,'r2');road(-556,-556,556,-544,'r2');road(-556,-544,-544,544,'r2');road(544,-544,556,544,'r2');
+road(-385,80,LX+39,90,'r2');road(15,90,25,644,'r2');road(210,30,644,40,'r2');road(-305,-644,-295,HZ0,'r2');
+road(-656,644,656,656,'r2');road(-656,-656,656,-644,'r2');road(-656,-644,-644,644,'r2');road(644,-644,656,644,'r2');
 road(200,-245,210,-110,'r2');road(210,-245,255,-235,'r2');
 road(25,240,40,250,'r2');
 road(280,150,500,160,'r2');road(280,440,500,450,'r2');road(280,160,290,440,'r2');road(490,160,500,440,'r2');road(385,40,395,440,'r2');road(290,295,385,305,'r2');road(395,295,490,305,'r2');
@@ -282,7 +298,7 @@ blocked.push([LX-60,LZ-60,LX+60,LZ+60]);
 // ---------- crash lot (the original 30 x 30 block area) ----------
 const trunkM=mat(0x7a4a26),leafM=mat(0x2f9e44),leafM2=mat(0x3bb954),conc=mat(0xc9c4b8);
 const TREES=[]; // drawn later as instanced meshes: type 0 oak, 1 pine
-const tree=(x,z,type=0,sc=1)=>{const r=srnd()*PI*2,w=(type?0.4:0.5)*sc;TREES.push({x,z,type,s:sc,r});addStatic(x,z,w,w,3,r);};
+const tree=(x,z,type=0,sc=1)=>{const r=srnd()*PI*2,w=(type?0.4:0.5)*sc,b=HG&&inFor(x,z)?hillAt(x,z):0;TREES.push({x,z,type,s:sc,r,b});addStatic(x,z,w,w,3+b,r);};
 [[-54,-22],[-54,8],[-54,34],[54,-14],[54,20],[-24,54],[12,54],[36,54],[-12,-30],[32,8],[12,10],[33,-34],[12,-12],[-33,34]].forEach(([x,z])=>tree(x+LX,z+LZ));
 [-30,-22,-14].forEach(x=>[14,22,30].forEach(z=>solid(x+LX,z+LZ,1.2,1.2,5,conc)));
 solid(24+LX,25+LZ,12,10,7,mat(0xf0a35e));box(12.6,0.6,10.6,mat(0xb85c38),24+LX,7.3,25+LZ);
@@ -302,20 +318,59 @@ town.forEach(([x,z,w,d,h,c])=>{solid(x,z,w,d,h,mat(c));box(w+0.6,0.5,d+0.6,mat(0
 for(let x=-100;x<=190;x+=30)lamp(x,78);
 for(let x=-80;x<=90;x+=34)solid(x,-45,1.2,1.2,4,conc);
 
-// ---------- forest: dense pines and oaks, a straight, rough dirt trail through the middle ----------
-blocked.push([FOR.x0,FOR.z0-12,FOR.x1,FOR.z1],[TR.x0-3,TR.z0,TR.x1+3,TR.z1]);
-{const ft=tex(128,128,(g)=>{g.fillStyle='#3d6b34';g.fillRect(0,0,128,128);for(let i=0;i<700;i++){g.fillStyle=['rgba(120,85,45,.35)','rgba(40,70,30,.4)','rgba(150,120,60,.25)'][i%3];g.fillRect(Math.random()*128,Math.random()*128,3,3);}},(FOR.x1-FOR.x0)/8,(FOR.z1-FOR.z0)/8);
-  const fm=new THREE.Mesh(new THREE.PlaneGeometry(FOR.x1-FOR.x0,FOR.z1-FOR.z0),new THREE.MeshLambertMaterial({map:ft,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));fm.rotation.x=-PI/2;fm.position.set((FOR.x0+FOR.x1)/2,0.006,(FOR.z0+FOR.z1)/2);fm.receiveShadow=true;scene.add(fm);
+// ---------- forest: rolling hills, winding dirt trails that branch, and a big cliff to climb and drive off ----------
+blocked.push([FOR.x0,FOR.z0-12,FOR.x1,FOR.z1]);
+{ // height grid, 2 m cells
+  for(let j=0;j<=HNZ;j++)for(let i=0;i<=HNX;i++){const x=FOR.x0+i*HGS,z=FOR.z0+j*HGS;HG0[j*(HNX+1)+i]=Math.max(hillsH(x,z),cliffH(x,z));}
+  HG=HG0;
+  // trails: smooth curves through these points
+  const T=[[[-380,90],[-372,140],[-395,190],[-430,225],[-420,280],[-372,320],[-350,380],[-385,440],[-430,480],[-415,540],[-370,580],[-330,642]],
+    [[-430,225],[-480,215],[-530,192],[-572,178],[-600,186],[-606,206]],
+    [[-372,140],[-320,168],[-285,230],[-300,300],[-350,380]],
+    [[-385,440],[-460,420],[-520,432],[-545,500],[-520,580],[-450,612],[-370,580]],
+    [[-520,580],[-560,602],[-604,600]]];
+  const td=new Uint8Array(TDN0*TDNZ).fill(255);
+  T.forEach((pts,ti)=>{const cu=new THREE.CatmullRomCurve3(pts.map(([x,z])=>new THREE.Vector3(x,0,z)),false,'centripetal'),N=Math.ceil(cu.getLength());const sp=cu.getSpacedPoints(N);TRAILS.push(sp.map(p=>[p.x,p.z]));
+    for(const p of sp){const ci=Math.round(p.x-FOR.x0),cj=Math.round(p.z-FOR.z0);
+      for(let dj=-12;dj<=12;dj++)for(let di=-12;di<=12;di++){const i=ci+di,j=cj+dj;if(i<0||j<0||i>=TDN0||j>=TDNZ)continue;const d=Math.hypot(FOR.x0+i-p.x,FOR.z0+j-p.z)*10;if(d<td[j*TDN0+i])td[j*TDN0+i]=Math.min(255,d);}}});
+  TD=td;
+  // ground mesh: colour from height and slope; rock where it is steep
+  const g=new THREE.PlaneGeometry(1,1,HNX,HNZ),p=g.attributes.position,col=[],c=new THREE.Color(),fl=new THREE.Color(0x3d6b34),top=new THREE.Color(0x587f3e),rock=new THREE.Color(0x8b857c).convertSRGBToLinear(),rk2=new THREE.Color(0x76706a).convertSRGBToLinear(),cl=new THREE.Color(0x9a8f7c).convertSRGBToLinear(),uv=g.attributes.uv;
+  for(let k=0;k<p.count;k++){const i=k%(HNX+1),j=Math.floor(k/(HNX+1)),x=FOR.x0+i*HGS,z=FOR.z0+j*HGS,h=HG[k];p.setXYZ(k,x,h+0.01,z);uv.setXY(k,x/8,z/8);
+    const hn=(a,b)=>HG[Math.min(HNZ,Math.max(0,b))*(HNX+1)+Math.min(HNX,Math.max(0,a))],sl=Math.max(Math.abs(hn(i+1,j)-hn(i-1,j)),Math.abs(hn(i,j+1)-hn(i,j-1)))/4;
+    if(sl>0.9)c.copy(Math.floor(h/4)%2?rock:rk2);else if(cliffH(x,z)>hillsH(x,z)+0.3)c.copy(cl);else c.copy(fl).lerp(top,clamp(h/12,0,1));col.push(c.r,c.g,c.b);}
+  g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.computeVertexNormals();
+  const gt=tex(128,128,(g)=>{g.fillStyle='#e6e6e6';g.fillRect(0,0,128,128);for(let i=0;i<900;i++){const v=170+Math.random()*85|0;g.fillStyle=`rgb(${v},${v},${v})`;g.fillRect(Math.random()*128,Math.random()*128,3,3);}});
+  hillMat=new THREE.MeshLambertMaterial({map:gt,vertexColors:true,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+  const hm=new THREE.Mesh(g,hillMat);hm.receiveShadow=true;scene.add(hm);
+  // rock faces on the cliff's sides and its north drop
+  const rt=tex(128,128,(g,w,h)=>{g.fillStyle='#8b857c';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=16){g.fillStyle=y%32?'#7a746c':'#958f85';g.fillRect(0,y,w,9);}
+    for(let i=0;i<260;i++){g.fillStyle=Math.random()<.5?'rgba(0,0,0,.12)':'rgba(255,255,255,.1)';g.fillRect(Math.random()*w,Math.random()*h,4+Math.random()*10,2);}
+    g.strokeStyle='rgba(40,35,30,.45)';g.lineWidth=2;for(let i=0;i<9;i++){let x=Math.random()*w,y=0;g.beginPath();g.moveTo(x,y);while(y<h){x+=(Math.random()-.5)*14;y+=10+Math.random()*12;g.lineTo(x,y);}g.stroke();}});
+  rt.encoding=THREE.sRGBEncoding;const rm=new THREE.MeshLambertMaterial({map:rt,side:THREE.DoubleSide});
+  const face=(ax,bx,az,bz,ox,oz)=>{const pos=[],uvs=[],idx=[],L=Math.hypot(bx-ax,bz-az),n=Math.round(L/2);
+    for(let k=0;k<=n;k++){const t=k/n,x=lerp(ax,bx,t),z=lerp(az,bz,t),hi=cliffH(x-ox*0.5,z-oz*0.5),lo=hillsH(x+ox*2,z+oz*2)-0.5;pos.push(x+ox*0.05,hi+0.02,z+oz*0.05,x+ox*0.05,lo,z+oz*0.05);uvs.push(t*L/8,hi/8,t*L/8,lo/8);
+      if(k<n){const a=k*2;idx.push(a,a+1,a+2,a+1,a+3,a+2);}}
+    const fg=new THREE.BufferGeometry();fg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));fg.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));fg.setIndex(idx);fg.computeVertexNormals();
+    const m=new THREE.Mesh(fg,rm);m.receiveShadow=true;m.castShadow=true;scene.add(m);};
+  face(CF.x0,CF.x0,CF.zs,CF.ze,-1,0);face(CF.x1,CF.x1,CF.zs,CF.ze,1,0);face(CF.x0,CF.x1,CF.ze,CF.ze,0,1);
+  // dirt trail ribbons laid over the hills
   const tt=tex(128,128,(g,w,h)=>{g.fillStyle='#8a6a43';g.fillRect(0,0,w,h);for(let i=0;i<900;i++){g.fillStyle=Math.random()<.5?'rgba(60,40,20,.18)':'rgba(220,200,160,.14)';g.fillRect(Math.random()*w,Math.random()*h,3,3);}
-    g.fillStyle='rgba(55,38,20,.5)';g.fillRect(42,0,15,h);g.fillRect(71,0,15,h);g.fillStyle='rgba(70,110,50,.55)';for(let i=0;i<70;i++)g.fillRect(58+Math.random()*10,Math.random()*h,3,5);
+    g.fillStyle='rgba(55,38,20,.5)';g.fillRect(36,0,15,h);g.fillRect(77,0,15,h);g.fillStyle='rgba(70,110,50,.55)';for(let i=0;i<70;i++)g.fillRect(58+Math.random()*10,Math.random()*h,3,5);
     for(let i=0;i<40;i++){g.fillStyle='rgba(40,28,14,.35)';g.fillRect(Math.random()*w,Math.random()*h,10,6);}});
-  const W=TR.x1-TR.x0+1,Lz=TR.z1-TR.z0,g=new THREE.PlaneGeometry(W,Lz,12,Math.round(Lz));g.rotateX(-PI/2);const p=g.attributes.position,uv=g.attributes.uv;
-  for(let i=0;i<p.count;i++){const x=p.getX(i)+(TR.x0+TR.x1)/2,z=p.getZ(i)+(TR.z0+TR.z1)/2;p.setY(i,bump(x,z)+0.03);uv.setY(i,uv.getY(i)*Lz/8);}g.computeVertexNormals();
-  const tm=new THREE.Mesh(g,new THREE.MeshLambertMaterial({map:tt}));tm.position.set((TR.x0+TR.x1)/2,0,(TR.z0+TR.z1)/2);tm.receiveShadow=true;scene.add(tm);roads.push({x0:TR.x0,z0:TR.z0,x1:TR.x1,z1:TR.z1,type:'trail'});
-  const mid=(TR.x0+TR.x1)/2;
-  for(let z=FOR.z0+3;z<FOR.z1-3;z+=6.5)[-1,1].forEach(sd=>tree(mid+sd*(8+srnd()*2),z+(srnd()-.5)*2,srnd()<0.6?1:0,0.9+srnd()*0.35));
-  for(let x=FOR.x0+4;x<FOR.x1-3;x+=9)for(let z=FOR.z0+4;z<FOR.z1-3;z+=9){const tx=x+(srnd()-.5)*6,tz=z+(srnd()-.5)*6;if(Math.abs(tx-mid)<12)continue;tree(tx,tz,srnd()<0.7?1:0,0.85+srnd()*0.45);}
-  sign(-369,100,'FOREST TRAIL','#7a4a26',PI);}
+  trailMat=[];
+  TRAILS.forEach((sp,ti)=>{const pos=[],uvs=[],idx=[],O=[-3.6,-1.8,0,1.8,3.6],W=[0.25,1,1,1,0.25];let s=0;
+    sp.forEach((pt,k)=>{const a=sp[Math.max(0,k-1)],b=sp[Math.min(sp.length-1,k+1)],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz)||1,nx=-dz/L,nz=dx/L;if(k)s+=Math.hypot(pt[0]-sp[k-1][0],pt[1]-sp[k-1][1]);
+      O.forEach((o,q)=>{const x=pt[0]+nx*o,z=pt[1]+nz*o;pos.push(x,hillAt(x,z)+tBumpRaw(x,z)*W[q]+0.06,z);uvs.push(q/4,s/8);});
+      if(k<sp.length-1)for(let q=0;q<4;q++){const a0=k*5+q;idx.push(a0,a0+5,a0+1,a0+1,a0+5,a0+6);}});
+    const rg=new THREE.BufferGeometry();rg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));rg.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));rg.setIndex(idx);rg.computeVertexNormals();
+    if(rg.attributes.normal.getY(0)<0){idx.reverse();rg.setIndex(idx);rg.computeVertexNormals();}
+    const m=new THREE.MeshLambertMaterial({map:tt,polygonOffset:true,polygonOffsetFactor:-2-ti,polygonOffsetUnits:-2-ti});trailMat.push(m);
+    const mesh=new THREE.Mesh(rg,m);mesh.receiveShadow=true;scene.add(mesh);});
+  // trees everywhere except on the trails and the cliff
+  for(let x=FOR.x0+4;x<FOR.x1-3;x+=8.5)for(let z=FOR.z0+4;z<FOR.z1-3;z+=8.5){const tx=x+(srnd()-.5)*6,tz=z+(srnd()-.5)*6;
+    if(tdist(tx,tz)<6.5||(tx>CF.x0-6&&tx<CF.x1+6&&tz>CF.zs-8&&tz<CF.ze+6))continue;tree(tx,tz,srnd()<0.65?1:0,0.85+srnd()*0.45);}
+  sign(-369,100,'FOREST TRAILS','#7a4a26',PI);sign(-592,190,'CLIFF CLIMB','#6b6258',PI);}
 
 // ---------- pond with a wooden pier you can drive off ----------
 blocked.push([PX-75,PZ-75,PX+75,PZ+75]);
@@ -373,13 +428,13 @@ blocked.push([276,146,504,454],[383,36,397,150]);
   sign(380,140,'CITY','#6b4bd6');}
 blocked.push([-15,-35,55,35]);
 {let n=0,tries=0;const free=(x,z)=>!blocked.some(b=>x>b[0]-2&&x<b[2]+2&&z>b[1]-2&&z<b[3]+2);
-  while(n<380&&tries<20000){tries++;const x=lerp(-WX+6,WX-6,srnd()),z=lerp(-WZ+6,WZ-6,srnd());if(free(x,z)){tree(x,z,srnd()<0.3?1:0,0.85+srnd()*0.4);blocked.push([x-3,z-3,x+3,z+3]);n++;}}}
+  while(n<520&&tries<30000){tries++;const x=lerp(-WX+6,WX-6,srnd()),z=lerp(-WZ+6,WZ-6,srnd());if(free(x,z)){tree(x,z,srnd()<0.3?1:0,0.85+srnd()*0.4);blocked.push([x-3,z-3,x+3,z+3]);n++;}}}
 // trees are drawn as instanced meshes; all colliders go into the grid
 const pineM=mat(0x1f6b3a),pineM2=mat(0x2a8048);
 {const Pt=[[[1,3,1,1.5,trunkM],[3.6,2.6,3.6,4.2,leafM],[2.2,1.4,2.2,6.1,leafM2]],[[0.8,3.2,0.8,1.6,trunkM],[3.8,1.5,3.8,3.5,pineM],[2.9,1.4,2.9,4.8,pineM2],[1.9,1.3,1.9,6,pineM],[0.9,1.2,0.9,7.1,pineM2]]];
   const m4=new THREE.Matrix4(),q=new THREE.Quaternion(),v=new THREE.Vector3(),sc=new THREE.Vector3(),Y=new THREE.Vector3(0,1,0);
   Pt.forEach((parts,t)=>{const L=TREES.filter(o=>o.type===t);if(!L.length)return;parts.forEach(([w,h,d,y,m])=>{const im=new THREE.InstancedMesh(new THREE.BoxGeometry(w,h,d),m,L.length);
-    L.forEach((o,i)=>{q.setFromAxisAngle(Y,o.r);v.set(o.x,y*o.s,o.z);sc.setScalar(o.s);m4.compose(v,q,sc);im.setMatrixAt(i,m4);});im.castShadow=im.receiveShadow=true;im.frustumCulled=false;scene.add(im);});});}
+    L.forEach((o,i)=>{q.setFromAxisAngle(Y,o.r);v.set(o.x,y*o.s+o.b,o.z);sc.setScalar(o.s);m4.compose(v,q,sc);im.setMatrixAt(i,m4);});im.geometry.setAttribute('aBase',new THREE.InstancedBufferAttribute(new Float32Array(L.map(o=>o.b)),1));im.castShadow=im.receiveShadow=true;im.frustumCulled=false;scene.add(im);});});}
 statics.forEach(gridAdd);
 
 // ---------- dynamic props ----------
@@ -502,7 +557,7 @@ buildCar();
 
 // ---------- car state ----------
 const S={x:0,y:0,z:0,th:0,vx:0,vz:0,w:0,vy:0,ground:true,steer:0,dmg:{f:0,r:0,l:0,ri:0},ext:{...EXT0},cracked:false,pitch:0,roll:0,accF:0,accL:0,slip:0,totaled:false,top:0,best:0,air:null,gas:1,hov:false,flipT:0,puff:0,fire:0,charT:0,wet:false,float:0,sunk:false};const want={jump:0,flip:0};
-const SPAWNS={twr:{x:-62,z:-56,th:0},hwy:{x:HW0+6,z:-78,th:PI/2},lot:{x:LX-30,z:LZ-44,th:PI/2},forest:{x:-380,z:95,th:0},pond:{x:214,z:-240,th:PI/2},cats:{x:29,z:245,th:PI/2},city:{x:390,z:60,th:0}};let spawnAt='hwy';
+const SPAWNS={twr:{x:-62,z:-56,th:0},hwy:{x:HW0+6,z:-78,th:PI/2},lot:{x:LX-30,z:LZ-44,th:PI/2},forest:{x:-380,z:95,th:0},pond:{x:214,z:-240,th:PI/2},cats:{x:29,z:245,th:PI/2},city:{x:390,z:60,th:0},cliff:{x:-606,z:182,th:0}};let spawnAt='hwy';
 function spawn(){const s=SPAWNS[spawnAt];Object.assign(S,{x:s.x,z:s.z,th:s.th,y:0,vx:0,vz:0,w:0,vy:0,ground:true,steer:0,air:null,gas:1,hov:false,flipT:0,fire:0,wet:false,float:0,sunk:false,tor:null,torCam:0,pud:false});charAmt=0;camPos.set(s.x-8*Math.sin(s.th),3,s.z-8*Math.cos(s.th));}
 function repair(msg=true){spawn();S.dmg={f:0,r:0,l:0,ri:0};S.ext={...EXT0};S.cracked=false;S.totaled=false;
   deform.forEach(d=>{d.m.geometry.attributes.position.array.set(d.orig);refresh(d);});
@@ -685,7 +740,7 @@ function routeAt(R,s){s=((s%R.L)+R.L)%R.L;let lo=0,hi=R.pts.length-1;while(lo<hi
 function mkLane(cs,off,r,v){const N=cs.length,rt=(a,b)=>{const dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz);return[-dz/L,dx/L];};
   return mkRoute(cs.map((V,i)=>{const a=rt(cs[(i+N-1)%N],V),b=rt(V,cs[(i+1)%N]);return[V[0]+off*(a[0]+b[0]),V[1]+off*(a[1]+b[1])];}),r,v);}
 const ROUTES=[mkRoute([[-490,-73.5],[30,-73.5],[30,-82.5],[-490,-82.5]],4.5,23),
-  mkRoute([[-553,553],[553,553],[553,-553],[-553,-553]],26,27),mkRoute([[-547,-547],[547,-547],[547,547],[-547,547]],20,27),
+  mkRoute([[-653,653],[653,653],[653,-653],[-653,-653]],26,27),mkRoute([[-647,-647],[647,-647],[647,647],[-647,647]],20,27),
   ...(()=>{const L=[];
     // city: the outer loop both ways and a loop round each of the four blocks both ways
     [[[285,445],[495,445],[495,155],[285,155]],[[285,155],[390,155],[390,300],[285,300]],[[390,155],[495,155],[495,300],[390,300]],[[285,300],[390,300],[390,445],[285,445]],[[390,300],[495,300],[495,445],[390,445]]]
@@ -881,11 +936,11 @@ function wxMu(){return(1-0.3*WS.wet*(1-Math.min(1,WS.snowD*3)))*(1-0.66*Math.min
 // trees sway with the wind (instanced trunks and leaves bend more the higher they are)
 const WU={uTime:{value:0},uWind:{value:new THREE.Vector2()}};
 [trunkM,leafM,leafM2,pineM,pineM2].forEach(m=>{m.onBeforeCompile=sh=>{sh.uniforms.uTime=WU.uTime;sh.uniforms.uWind=WU.uWind;
-  sh.vertexShader='uniform float uTime;\nuniform vec2 uWind;\n'+sh.vertexShader.replace('#include <project_vertex>',
+  sh.vertexShader='uniform float uTime;\nuniform vec2 uWind;\n#ifdef USE_INSTANCING\nattribute float aBase;\n#endif\n'+sh.vertexShader.replace('#include <project_vertex>',
 `vec4 mvPosition=vec4(transformed,1.0);
 #ifdef USE_INSTANCING
 mvPosition=instanceMatrix*mvPosition;
-{float h=max(mvPosition.y,0.0);float ph=instanceMatrix[3].x*0.13+instanceMatrix[3].z*0.17;mvPosition.xz+=uWind*h*h*(0.65+0.35*sin(uTime*2.3+ph))+uWind*h*0.4*sin(uTime*5.1+ph*2.0);}
+{float h=max(mvPosition.y-aBase,0.0);float ph=instanceMatrix[3].x*0.13+instanceMatrix[3].z*0.17;mvPosition.xz+=uWind*h*h*(0.65+0.35*sin(uTime*2.3+ph))+uWind*h*0.4*sin(uTime*5.1+ph*2.0);}
 #endif
 mvPosition=modelViewMatrix*mvPosition;
 gl_Position=projectionMatrix*mvPosition;`);};});
@@ -1008,7 +1063,7 @@ for(let i=0;i<TDN;i++){tdA[i*4]=rnd(0,6.28);tdA[i*4+1]=rnd(0,78);tdA[i*4+2]=rnd(
 const tdP=new THREE.Points(tdG,new THREE.PointsMaterial({color:0x4d4033,size:0.7}));tdP.frustumCulled=false;torGrp.add(tdP);
 const torR=h=>3+h*0.26; // funnel radius at height h
 function spawnTornado(){const a=rnd(0,6.28),d=rnd(140,220);
-  Object.assign(TOR,{on:true,x:clamp(S.x+Math.cos(a)*d,-540,540),z:clamp(S.z+Math.sin(a)*d,-540,540),vx:0,vz:0,t:0,life:Math.round(rnd(30,60)),I:0,retT:0,immune:0});torGrp.visible=true;}
+  Object.assign(TOR,{on:true,x:clamp(S.x+Math.cos(a)*d,-640,640),z:clamp(S.z+Math.sin(a)*d,-640,640),vx:0,vz:0,t:0,life:Math.round(rnd(30,60)),I:0,retT:0,immune:0});torGrp.visible=true;}
 function endTornado(){TOR.on=false;torGrp.visible=false;if(S.tor)releaseCar();if(WS.type==='tornado'){setWeather('clear',false);toast('The tornado is gone');}}
 function captureCar(r,a){S.tor={a,r,t:0,dur:rnd(4,6),h:S.y,p:S.pitch,ro:S.roll};S.ground=false;S.air=null;S.flipT=0;S.hov=false;toast('CAUGHT IN THE TORNADO!');crashSound(9);}
 function torStep(dt){const T=TOR,q=S.tor;q.t+=dt;q.h=Math.min(38,q.h+dt*(q.t<1?5:9));const R=lerp(q.r,torR(q.h)*0.8,Math.min(1,q.t*1.2)),w=2.5;q.R=R;q.a+=w*dt;
@@ -1021,7 +1076,7 @@ function releaseCar(){const q=S.tor,R=q.R||q.r,ux=Math.cos(q.a),uz=Math.sin(q.a)
 function torMove(dt){const T=TOR;WS.lift=0;if(!T.on)return;T.t+=dt;if(T.t>=T.life){endTornado();return;}
   T.I=Math.min(1,T.t/4,(T.life-T.t)/4);T.immune-=dt;T.retT-=dt;
   if(T.retT<=0){T.retT=rnd(4,7);const chase=T.immune<=0&&Math.random()<0.65,a=rnd(0,6.28),r=chase?rnd(0,25):rnd(60,140);
-    T.tx=clamp((chase?S.x:T.x)+Math.cos(a)*r,-540,540);T.tz=clamp((chase?S.z:T.z)+Math.sin(a)*r,-540,540);}
+    T.tx=clamp((chase?S.x:T.x)+Math.cos(a)*r,-640,640);T.tz=clamp((chase?S.z:T.z)+Math.sin(a)*r,-640,640);}
   const dx=T.tx-T.x,dz=T.tz-T.z,d=Math.hypot(dx,dz),sp=d>2?9:0;T.vx=lerp(T.vx,d>0?dx/d*sp:0,dt*0.5);T.vz=lerp(T.vz,d>0?dz/d*sp:0,dt*0.5);T.x+=T.vx*dt;T.z+=T.vz*dt;
   const pull=(x,z,R)=>{const ox=x-T.x,oz=z-T.z,od=Math.hypot(ox,oz);if(od>R)return null;const q=T.I*(1-od/R),ux=ox/(od||1),uz=oz/(od||1);return{od,q,ax:(-ux*30-uz*12)*q,az:(-uz*30+ux*12)*q};};
   if(!S.tor&&T.I>0.3&&!(T.immune>0&&!S.ground)){const p=pull(S.x,S.z,45);if(p){WS.lift=Math.min(1,p.q*1.6);S.vx+=p.ax*dt;S.vz+=p.az*dt;if(p.od<12&&T.immune<=0&&S.y<20)captureCar(p.od,Math.atan2(S.z-T.z,S.x-T.x));}}
@@ -1124,6 +1179,7 @@ function wxFrame(dt,sp){const E=ENV[WS.type],ty=WS.type;WS.t+=dt;
   // snow cover, drifts and white trees
   snowCov.visible=drIM.visible=WS.snowD>0.01;
   if(snowCov.visible){snowCov.material.opacity=Math.min(0.82,WS.snowD*1.5);drT-=dt;if(Math.abs(WS.snowD-drLast)>0.01||drT>0){drT=0;drMatrices();}}
+  {const sw=Math.min(0.6,WS.snowD*0.9);if(Math.abs(sw-(WS.hw||0))>0.004){WS.hw=sw;hillMat.emissive.setScalar(sw);trailMat.forEach(m=>m.emissive.setScalar(sw));}}
   const lw=Math.min(0.75,WS.snowD*1.2);if(Math.abs(lw-(WS.lw||0))>0.005||WS.dirty){WS.lw=lw;WS.dirty=false;[leafM,leafM2,pineM,pineM2].forEach((m,i)=>m.color.copy(leafBase[i]).lerp(WHITE,lw));}
   if(running&&WS.snowD>0.2&&S.ground&&sp>8&&Math.random()<0.5){const w=wheels[2+(Math.random()*2|0)],f=fwd(S.th),l=lat(S.th);emit(0,S.x+l[0]*w.x+f[0]*w.z,0.2,S.z+l[1]*w.x+f[1]*w.z,-S.vx*0.1+rnd(-1,1),rnd(0.5,1.5),-S.vz*0.1+rnd(-1,1),0.25,0.7,0xffffff);}
   // tornado visuals
@@ -1153,7 +1209,7 @@ if(matchMedia('(pointer:coarse)').matches)$('touch').style.display='flex';
 let camMode=0;const camNames=['Chase cam','Hood cam','Sky cam'];
 function cycleCam(){camMode=(camMode+1)%3;toast(camNames[camMode]);}
 function toggleMute(){muted=!muted;if(master)master.gain.value=muted?0:0.5;$('bMute').firstChild.textContent=muted?'Sound off ':'Sound on ';}
-const PLACES={hwy:'Highway start: floor it!',twr:'Tower: park on the yellow lift',lot:'Crash lot',forest:'Forest trail: rough, bumpy, low grip',pond:'Pond: drive off the end of the pier',cats:'Cat garden: the cats are quick, go slow',city:'City: watch out for traffic'};
+const PLACES={hwy:'Highway start: floor it!',twr:'Tower: park on the yellow lift',lot:'Crash lot',forest:'Forest trails: hills, bumps and low grip',cliff:'The cliff: climb it, then drive off the end!',pond:'Pond: drive off the end of the pier',cats:'Cat garden: the cats are quick, go slow',city:'City: watch out for traffic'};
 function goTo(w){spawnAt=w;repair(false);toast(PLACES[w]);}
 $('bRepair').onclick=()=>repair();$('bCam').onclick=cycleCam;$('bProps').onclick=()=>{resetProps();resetNpcs();toast('Props and traffic reset');};$('bMute').onclick=toggleMute;
 $('goSel').onchange=e=>{const v=e.target.value;e.target.value='';e.target.blur();if(v)goTo(v);};
@@ -1161,7 +1217,7 @@ $('goSel').onchange=e=>{const v=e.target.value;e.target.value='';e.target.blur()
 $('bTraffic').onclick=toggleTraffic;
 function selectCar(i){C=CARS[i];debris.forEach(d=>scene.remove(d.m));debris.length=0;paintCol.setHex(COLORS[C.col][1]).convertSRGBToLinear();buildCar();
   document.querySelectorAll('#cars button').forEach((b,j)=>b.classList.toggle('sel',j===i));document.querySelectorAll('#sw button').forEach((b,j)=>b.classList.toggle('sel',j===C.col));
-  $('carname').textContent=C.name+' · 300 × 300 block world';$('gasrow').hidden=$('gasbar').hidden=!C.thr;
+  $('carname').textContent=C.name+' · 350 × 350 block world';$('gasrow').hidden=$('gasbar').hidden=!C.thr;
   $('extra').innerHTML=C.thr?'<b>Shift</b> boost · <b>J</b> jump · <b>K</b> hover · <b>F</b> flip':C.hop?'<b>J</b> suspension hop':'';
   $('tthr').style.display=coarse&&(C.thr||C.hop)?'flex':'none';document.querySelectorAll('#tthr [data-t]').forEach(b=>b.hidden=!C.thr);
   S.top=0;repair(false);if(running)toast(C.name);}
@@ -1188,6 +1244,7 @@ function step(dt){
   else if(K.down){if(vf>0.5)Fx=-BRK;else if(vf>-11)Fx=-Math.min(6000,C.maxF)*pf;}
   else if(Math.abs(vf)>0.3)Fx=-1400*Math.sign(vf);
   if(K.hb&&Math.abs(vf)>0.3)Fx-=3500*Math.sign(vf);
+  if(S.ground&&inFor(S.x,S.z)){const hf=hillAt(S.x+f[0],S.z+f[1]),hb=hillAt(S.x-f[0],S.z-f[1]);if(Math.abs(hf-hb)<1.6)Fx-=M*9.81*(hf-hb)/2;}
   const msurf=surfMu(S.x,S.z)*(S.wet?0.6:1),pud=S.pud=inPuddle(S.x,S.z),wmu=wxMu(),mu=msurf*wmu*(pud?0.5:1)*(1-0.85*WS.lift);
   Fx+=-C.k*vf*Math.abs(vf)-(Math.abs(vf)>0.1?(220+(1-msurf)*2600+WS.snowD*2000+(pud?9000*WS.wet:0))*Math.sign(vf):0)-(offF+offR)*2600*Math.sign(vf)*Math.min(1,Math.abs(vf));
   const sp=Math.abs(vf),maxSt=0.6/(1+sp*sp*0.0032),tgt=(K.left-K.right)*maxSt;
@@ -1218,7 +1275,10 @@ function step(dt){
   S.accF=lerp(S.accF,FxC/M,0.03);S.accL=lerp(S.accL,Fl/M,0.03);
   S.vx+=(f[0]*FxC+l[0]*Fl)/M*dt;S.vz+=(f[1]*FxC+l[1]*Fl)/M*dt;S.w+=tq/I*dt;windPush(dt);
   if(!K.up&&!K.down&&S.ground&&WS.lift<0.05&&Math.hypot(S.vx,S.vz)<0.25){S.vx*=0.8;S.vz*=0.8;S.w*=0.8;}
-  S.x+=S.vx*dt;S.z+=S.vz*dt;S.th+=S.w*dt;
+  const ox=S.x,oz=S.z;S.x+=S.vx*dt;S.z+=S.vz*dt;S.th+=S.w*dt;
+  // a cliff face or a too-steep step is a wall
+  if(inFor(S.x,S.z)&&hillAt(S.x,S.z)-S.y>0.45){const n=hillN(S.x,S.z),vn=S.vx*n[0]+S.vz*n[1];S.x=ox;S.z=oz;
+    if(vn>0){S.vx-=1.15*vn*n[0];S.vz-=1.15*vn*n[1];S.w*=0.5;if(vn>3){damage(S.x+n[0]*1.6,S.z+n[1]*1.6,-n[0],-n[1],vn,{x:S.x+n[0]*32,z:S.z+n[1]*32,hw:30,hd:30,r:Math.atan2(n[0],n[1]),h:99,br:43});for(let i=0;i<8;i++)emit(2,S.x+n[0]*2,S.y+rnd(0.3,1.5),S.z+n[1]*2,rnd(-2,2),rnd(1,3),rnd(-2,2),rnd(0.1,0.25),1,0x8b857c);}}}
   // vertical: follow ramps, fly when the ground drops away
   liftStep(dt);
   const g=groundAt(S.x,S.z,S.y);
@@ -1255,16 +1315,17 @@ function step(dt){
 }
 
 // ---------- minimap ----------
-const MS=0.5,mc=$('map').getContext('2d'),mapBg=document.createElement('canvas');mapBg.width=WX*2*MS;mapBg.height=WZ*2*MS;
+const MS=300/WX,mc=$('map').getContext('2d'),mapBg=document.createElement('canvas');mapBg.width=WX*2*MS;mapBg.height=WZ*2*MS;
 {const g=mapBg.getContext('2d'),P=(x,z)=>[(x+WX)*MS,(z+WZ)*MS],R=(x0,z0,x1,z1)=>{const[a,b]=P(x0,z0);g.fillRect(a,b,(x1-x0)*MS,(z1-z0)*MS);};
   g.fillStyle='#4f9e4d';g.fillRect(0,0,mapBg.width,mapBg.height);
-  g.fillStyle='#2f6b36';R(FOR.x0,FOR.z0,FOR.x1,FOR.z1);g.fillStyle='#9bd47a';R(GD.x0,GD.z0,GD.x1,GD.z1);
+  g.fillStyle='#2f6b36';R(FOR.x0,FOR.z0,FOR.x1,FOR.z1);g.fillStyle='#9a958c';R(CF.x0,CF.zs,CF.x1,CF.ze);g.fillStyle='#c9c3b8';R(CF.x0,CF.zt,CF.x1,CF.ze);
+  g.strokeStyle='#a07a4a';g.lineWidth=5;g.lineJoin='round';TRAILS.forEach(sp=>{g.beginPath();sp.forEach(([x,z],i)=>{const[a,b]=P(x,z);i?g.lineTo(a,b):g.moveTo(a,b);});g.stroke();});g.fillStyle='#9bd47a';R(GD.x0,GD.z0,GD.x1,GD.z1);
   g.fillStyle='#3f8fd0';g.beginPath();HOLE.forEach(([x,z],i)=>{const[a,b]=P(x,z);i?g.lineTo(a,b):g.moveTo(a,b);});g.fill();
   roads.forEach(r=>{g.fillStyle=r.type==='dirt'?'#b9925e':r.type==='trail'?'#a07a4a':r.type==='hw'?'#2f343a':'#4a4f57';R(r.x0,r.z0,r.x1,r.z1);});
   g.fillStyle='#ffd23f';RAMPS.forEach(r=>R(r.x0,r.z0,r.x1,r.z1));g.fillStyle='#9a6b3f';PLATS.forEach(r=>R(r.x0,r.z0,r.x1,r.z1));
   statics.forEach(o=>{if(o.br>40||o.br<2||o.r)return;g.fillStyle=o.bld?'#8e949c':'#d9d4c7';const[a,b]=P(o.x,o.z);g.fillRect(a-o.hw*MS,b-o.hd*MS,o.hw*2*MS,o.hd*2*MS);});
   g.font='800 30px Rubik, sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineWidth=6;g.strokeStyle='rgba(0,0,0,.6)';g.fillStyle='#fff';
-  [['Forest',-385,300],['Pond',PX,PZ],['Cats',70,245],['City',390,300],['Tower',-62,-48],['Lot',LX,LZ],['Ramp',RX1+20,-100],['Highway',-300,-100]].forEach(([t,x,z])=>{const[a,b]=P(x,z);g.strokeText(t,a,b);g.fillText(t,a,b);});}
+  [['Forest',-430,360],['Cliff',-560,470],['Pond',PX,PZ],['Cats',70,245],['City',390,300],['Tower',-62,-48],['Lot',LX,LZ],['Ramp',RX1+20,-100],['Highway',-300,-100]].forEach(([t,x,z])=>{const[a,b]=P(x,z);g.strokeText(t,a,b);g.fillText(t,a,b);});}
 
 // ---------- frame ----------
 const camPos=new THREE.Vector3(),camLook=new THREE.Vector3();let last=performance.now(),acc=0;
@@ -1334,7 +1395,7 @@ function frame(now){
     skidGain.gain.setTargetAtTime(running&&S.ground?clamp((S.slip-3)/8,0,1)*0.22:0,t,0.05);windGain.gain.setTargetAtTime(running?Math.max(Math.min(0.25,sp*sp*0.00006),WS.windS>8?Math.min(0.32,(WS.windS-6)*0.012):0,S.tor?0.35:0):0,t,0.1);wxAudio(t);fireGain.gain.setTargetAtTime(Math.min(1,fireLvl)*0.16*(0.55+Math.random()*0.9),t,0.03);}
   // HUD
   const kmh=Math.abs(vf)*3.6;S.top=Math.max(S.top,kmh);$('spd').firstChild.textContent=Math.round(kmh);$('mph').textContent=Math.round(kmh*0.621)+' mph';
-  $('gear').textContent=vf<-0.5?'R':kmh<1&&!K.up?'P':'D';$('top2').textContent='Top '+Math.round(S.top)+' km/h · best jump '+Math.round(S.best)+' m';{const w=wxText(),e=$('wxline');if(e.textContent!==w)e.textContent=w;}
+  $('gear').textContent=vf<-0.5?'R':kmh<1&&!K.up?'P':'D';$('top2').textContent='Top '+Math.round(S.top)+' km/h · best jump '+Math.round(S.best)+' m';{S.altBest=Math.max(S.altBest||0,S.y);const ft=String(Math.round(S.y*3.281)),air=S.ground||S.wet?0:S.y-groundAt(S.x,S.z,S.y),e=$('altv').firstChild,t=air>3?Math.round(air*3.281)+' ft above the ground':Math.round(S.y/4)+' blocks up · highest '+Math.round(S.altBest*3.281)+' ft';if(e.textContent!==ft)e.textContent=ft;if($('alts').textContent!==t)$('alts').textContent=t;}{const w=wxText(),e=$('wxline');if(e.textContent!==w)e.textContent=w;}
   const D=S.dmg;$('zF').setAttribute('fill',zoneCol(D.f));$('zR').setAttribute('fill',zoneCol(D.r));$('zL').setAttribute('fill',zoneCol(D.l));$('zRi').setAttribute('fill',zoneCol(D.ri));
   $('integ').textContent=Math.round(100-(D.f+D.r+D.l+D.ri)/4)+'%';
   if(C.thr){const gp=Math.round(S.gas*100);$('gas').textContent=gp+'%';$('gasb').style.width=gp+'%';}
