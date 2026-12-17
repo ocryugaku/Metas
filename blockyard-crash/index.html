@@ -758,8 +758,30 @@ function drawU9Screen(g,W,H){g.fillStyle='#0b0c0f';g.fillRect(0,0,W,H);g.fillSty
   g.fillStyle='#9aa0aa';g.font='600 16px Rubik, sans-serif';g.fillText('Suspension hop ready · J',18,H-26);g.textAlign='right';g.fillText(clockStr(),W-18,H-26);}
 function cabinFrame(dt){if(!cabin)return;const inside=camMode===3&&!(S.tor||S.torCam>0);cabin.visible=inside;const hm=inside&&C.ap?'hidden':'';if(mapboxEl.style.visibility!==hm)mapboxEl.style.visibility=hm;
   const gm=inside?(S.cracked?crackIn:glassIn):(S.cracked?crackedM:glassM);if(body.material[1]!==gm)body.material[1]=gm;
+  if(S.fire>0||S.wet||S.sunk)S.scrOff=(S.scrOff||0)+dt;
   if(!inside)return;cabSpin.rotation.z=-S.steer*(C.thr?2.4:3.2);
-  scrT-=dt;if(scrT<=0){scrT=0.1;for(const s of scr){s.draw(s.g,s.cv.width,s.cv.height);s.t.needsUpdate=true;}}}
+  scrT-=dt;if(scrT<=0){scrT=0.1;const dmg=(S.dmg.f+S.dmg.r+S.dmg.l+S.dmg.ri)/4,off=S.scrOff||0;
+    for(const s of scr){const g=s.g,W=s.cv.width,H=s.cv.height;
+      // fire or water kills the screen: a short glitchy flicker, then black until repair
+      if(off>=1.1){g.fillStyle='#010102';g.fillRect(0,0,W,H);}
+      else{s.draw(g,W,H);if(off>0)scrGlitch(g,W,H,off);}
+      if(dmg>=77)scrCrack(s,g,W,H,dmg);
+      s.t.needsUpdate=true;}}}
+function scrGlitch(g,W,H,off){if(Math.random()<0.25+off*0.5){g.fillStyle='rgba(0,0,0,'+(0.55+off*0.4)+')';g.fillRect(0,0,W,H);}
+  for(let i=0;i<5;i++){const y=Math.random()*H,h=2+Math.random()*H*0.06;g.fillStyle=Math.random()<0.5?'rgba(255,255,255,.35)':'rgba(0,0,0,.8)';g.fillRect(0,y,W,h);}
+  g.fillStyle='rgba(255,40,40,.12)';g.fillRect(0,0,W,H);}
+// cracked glass: a fixed pattern per screen that spreads as damage climbs from 77% to 100%
+function scrCrack(s,g,W,H,dmg){if(!s.crk){let sd=(W*7+H*13+scr.indexOf(s)*101)%233280||1;const rnd=()=>(sd=(sd*9301+49297)%233280)/233280;
+    const ix=W*(0.25+rnd()*0.5),iy=H*(0.25+rnd()*0.5),R=Math.hypot(W,H),lines=[],n=13;
+    for(let k=0;k<n;k++){let a=(k+rnd()*0.7)/n*Math.PI*2,x=ix,y=iy;const pts=[[x,y]];
+      for(let j=0;j<9;j++){a+=(rnd()-0.5)*0.6;const L=R*(0.05+rnd()*0.08);x+=Math.cos(a)*L;y+=Math.sin(a)*L;pts.push([x,y]);}lines.push(pts);}
+    const rings=[];for(const r of [0.06,0.13,0.22]){const pts=[];for(let k=0;k<=n;k++){const a=(k%n+0.5)/n*Math.PI*2,rr=R*r*(0.8+rnd()*0.4);pts.push([ix+Math.cos(a)*rr,iy+Math.sin(a)*rr]);}rings.push(pts);}
+    s.crk={ix,iy,R,lines,rings};}
+  const c=s.crk,p=clamp((dmg-77)/14,0,1),nl=Math.round(c.lines.length*(0.45+0.55*p)),seg=Math.round(4+5*p),u=Math.max(1,W/512);
+  const path=pts=>{g.beginPath();g.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)g.lineTo(pts[i][0],pts[i][1]);g.stroke();};
+  const all=[];for(let k=0;k<nl;k++)all.push(c.lines[k].slice(0,seg+1));for(let r=0;r<c.rings.length;r++)if(p>=r*0.4)all.push(c.rings[r]);
+  g.save();g.lineJoin='round';g.fillStyle='rgba(235,242,255,.28)';g.beginPath();g.arc(c.ix,c.iy,c.R*0.035,0,7);g.fill();
+  g.strokeStyle='rgba(0,0,0,.55)';g.lineWidth=3.2*u;all.forEach(path);g.strokeStyle='rgba(235,242,255,.9)';g.lineWidth=1.3*u;all.forEach(path);g.restore();}
 
 // ---------- Autopilot (Tesla Model 3 and Roadster) and Self drive to a place (every car) ----------
 const AP={on:false,mode:'lane',R:null,ri:-1,s:0,up:0,dn:0,steer:0,vT:0,t:0,rev:false,revT:0,stuckT:0,replan:0,dest:null,name:''};
@@ -901,7 +923,7 @@ buildCar();
 // ---------- car state ----------
 const S={x:0,y:0,z:0,th:0,vx:0,vz:0,w:0,vy:0,ground:true,steer:0,dmg:{f:0,r:0,l:0,ri:0},ext:{...EXT0},cracked:false,pitch:0,roll:0,accF:0,accL:0,slip:0,totaled:false,top:0,best:0,air:null,gas:1,hov:false,flipT:0,puff:0,fire:0,charT:0,wet:false,float:0,sunk:false};const want={jump:0,flip:0};
 const SPAWNS={twr:{x:-62,z:-56,th:0},hwy:{x:HW0+6,z:-78,th:PI/2},lot:{x:LX-30,z:LZ-44,th:PI/2},forest:{x:-380,z:95,th:0},pond:{x:350,z:-150,th:PI},bridge:{x:-285,z:-362,th:PI/2},homes:{x:-282,z:-452.5,th:PI/2},cats:{x:29,z:245,th:PI/2},city:{x:390,z:60,th:0},cliff:{x:-606,z:182,th:0}};let spawnAt='hwy';
-function spawn(){const s=SPAWNS[spawnAt];Object.assign(S,{x:s.x,z:s.z,th:s.th,y:0,vx:0,vz:0,w:0,vy:0,ground:true,steer:0,air:null,gas:1,hov:false,flipT:0,fire:0,wet:false,float:0,sunk:false,tor:null,torCam:0,pud:false});charAmt=0;camPos.set(s.x-8*Math.sin(s.th),3,s.z-8*Math.cos(s.th));}
+function spawn(){const s=SPAWNS[spawnAt];Object.assign(S,{x:s.x,z:s.z,th:s.th,y:0,vx:0,vz:0,w:0,vy:0,ground:true,steer:0,air:null,gas:1,hov:false,flipT:0,fire:0,wet:false,scrOff:0,float:0,sunk:false,tor:null,torCam:0,pud:false});charAmt=0;camPos.set(s.x-8*Math.sin(s.th),3,s.z-8*Math.cos(s.th));}
 function repair(msg=true){apOff(false);spawn();S.dmg={f:0,r:0,l:0,ri:0};S.ext={...EXT0};S.cracked=false;S.totaled=false;
   deform.forEach(d=>{d.m.geometry.attributes.position.array.set(d.orig);refresh(d);});
   detach.forEach(d=>{if(d.m.parent!==car){const i=debris.findIndex(o=>o.m===d.m);if(i>=0)debris.splice(i,1);car.add(d.m);}d.m.position.copy(d.p);d.m.quaternion.copy(d.q);d.off=false;});
