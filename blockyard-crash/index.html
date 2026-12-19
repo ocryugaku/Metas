@@ -669,7 +669,7 @@ function crod(g,r,m,a,b){const d=new THREE.Vector3().subVectors(b,a),L=d.length(
 function screen(w,h,cw,ch,x,y,z,M,draw){const cv=document.createElement('canvas');cv.width=cw;cv.height=ch;const t=new THREE.CanvasTexture(cv);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;
   const g=new THREE.Group();g.position.set(x,y,z);g.rotation.order='YXZ';const E=CAM.eye,dx=E.x-x,dy=E.y-y,dz=E.z-z;g.rotation.y=Math.atan2(dx,dz);g.rotation.x=-Math.atan2(dy,Math.hypot(dx,dz));
   cbox(g,w+0.022,h+0.022,0.014,M.bez,0,0,-0.004);const p=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,toneMapped:false}));p.position.z=0.0045;g.add(p);cabin.add(g);
-  const s={cv,g:cv.getContext('2d'),t,draw};scr.push(s);return s;}
+  const s={cv,g:cv.getContext('2d'),t,draw,p};scr.push(s);return s;}
 function buildCabin(){
   const hw=C.hw,zc=sh.zc,yc=sh.yc,hr=sh.hr,key=cabKey(),M=cabMats(key);scr.forEach(s=>s.t.dispose());scr=[];
   const ex=hw*0.4,ey=Math.min(hr-0.27,yc+0.3),ez=zc-1.0;CAM.eye={x:ex,y:ey,z:ez,dn:1.0};
@@ -733,7 +733,28 @@ function drawMapScreen(g,W,H){
   if(AP.on){g.fillStyle='#3e8cff';g.fillText(AP.mode==='dest'?'◎ SELF DRIVE':'◎ AUTOPILOT',W/2,24);}else{g.fillStyle='#e8ecf2';g.fillText(gearNow(),W/2,24);}
   g.textAlign='right';g.fillStyle='#e8ecf2';g.font='600 18px Rubik, sans-serif';g.fillText(clockStr(),W-14,24);
   g.fillStyle='rgba(12,16,24,.6)';g.fillRect(0,H-30,W,30);g.fillStyle='#cdd5e0';g.font='600 14px Rubik, sans-serif';g.textAlign='center';
-  g.fillText(AP.on&&AP.mode==='dest'?'Self driving to '+AP.name:AP.on?'Autopilot is steering · steer or brake to take over':C.ap?'Press P for Autopilot':'',W/2,H-15);}
+  g.fillText(AP.on&&AP.mode==='dest'?'Self driving to '+AP.name:AP.on?'Autopilot is steering · steer or brake to take over':C.ap?'Press P for Autopilot':'',W/2,H-15);
+  if(TK.t>0||TK.thx>0)drawWhy(g,W,H);}
+function rrect(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
+function drawWhy(g,W,H){g.fillStyle='rgba(6,8,12,.55)';g.fillRect(0,0,W,H);const cw=W*0.86,ch=H*0.8,x0=(W-cw)/2,y0=(H-ch)/2+4;
+  g.fillStyle='#f4f5f7';rrect(g,x0,y0,cw,ch,16);g.fill();g.textBaseline='middle';g.textAlign='center';
+  if(TK.thx>0){g.fillStyle='#171a20';g.font='800 28px Rubik, sans-serif';g.fillText('Thank you!',W/2,y0+ch*0.38);g.fillStyle='#5c5e62';g.font='600 17px Rubik, sans-serif';
+    g.fillText('Feedback sent: '+TK.pick,W/2,y0+ch*0.56);g.fillText('It helps Self Driving get better.',W/2,y0+ch*0.7);TK.boxes=[];return;}
+  g.fillStyle='#171a20';g.font='800 25px Rubik, sans-serif';g.fillText('Why did you take over?',W/2,y0+30);
+  g.fillStyle='#5c5e62';g.font='600 14px Rubik, sans-serif';g.fillText('Tap a reason · your answer helps Self Driving learn',W/2,y0+56);
+  g.fillStyle='#5c5e62';g.font='700 22px Rubik, sans-serif';g.fillText('✕',x0+cw-22,y0+24);
+  const L=[['🧭','Navigation'],['⚠️','Critical'],['🅿️','Parking'],['💬','Other']],gx=14,bw=(cw-gx*3)/2,bh=(ch-86-gx*2-14)/2;TK.boxes=[[x0+cw-46,y0,46,46,-1]];
+  L.forEach(([ic,lab],i)=>{const bx=x0+gx+(i%2)*(bw+gx),by=y0+76+Math.floor(i/2)*(bh+gx);
+    g.fillStyle=i===1?'#ffe9e7':'#ffffff';rrect(g,bx,by,bw,bh,10);g.fill();g.strokeStyle=i===1?'#e8453c':'#d0d3d8';g.lineWidth=2;g.stroke();
+    g.font='26px sans-serif';g.fillText(ic,bx+bw/2,by+bh*0.36);g.fillStyle=i===1?'#c8241b':'#171a20';g.font='700 18px Rubik, sans-serif';g.fillText(lab,bx+bw/2,by+bh*0.74);
+    g.fillStyle='#9a9ca0';g.font='700 11px Rubik, sans-serif';g.textAlign='left';g.fillText(String(i+1),bx+8,by+12);g.textAlign='center';TK.boxes.push([bx,by,bw,bh,i]);});
+  g.fillStyle='#d0d3d8';g.fillRect(x0+16,y0+ch-8,cw-32,3);g.fillStyle='#3e8cff';g.fillRect(x0+16,y0+ch-8,(cw-32)*TK.t/15,3);}
+// tap the tablet in driver cam to answer
+function tabTap(cx,cy){if(TK.t<=0||camMode!==3||!cabin||!cabin.visible)return false;const R=$('c').getBoundingClientRect(),rc=new THREE.Raycaster();
+  rc.setFromCamera(new THREE.Vector2((cx-R.left)/R.width*2-1,-(cy-R.top)/R.height*2+1),camera);
+  for(const s of scr){if(s.draw!==drawMapScreen)continue;const h=rc.intersectObject(s.p)[0];if(!h||!h.uv)continue;const px=h.uv.x*s.cv.width,py=(1-h.uv.y)*s.cv.height;
+    for(const [x,y,w,hh,i] of TK.boxes)if(px>=x&&px<=x+w&&py>=y&&py<=y+hh){answerWhy(i);return true;}return true;}return false;}
+$('c').addEventListener('pointerdown',e=>{if(tabTap(e.clientX,e.clientY))e.preventDefault();});
 function needle(g,x,y,r,a,col){g.strokeStyle=col;g.lineWidth=4;g.lineCap='round';g.beginPath();g.moveTo(x-Math.cos(a)*r*0.15,y-Math.sin(a)*r*0.15);g.lineTo(x+Math.cos(a)*r*0.88,y+Math.sin(a)*r*0.88);g.stroke();g.fillStyle='#222';g.beginPath();g.arc(x,y,r*0.1,0,7);g.fill();}
 function dial(g,x,y,r,v,max,step,lab){const a0=Math.PI*0.75,a1=Math.PI*2.25;g.strokeStyle='#c8ced8';g.lineWidth=2;g.beginPath();g.arc(x,y,r,a0,a1);g.stroke();
   g.fillStyle='#e8ecf2';g.font='600 '+Math.round(r*0.17)+'px Rubik, sans-serif';g.textAlign='center';g.textBaseline='middle';
@@ -759,6 +780,7 @@ function drawU9Screen(g,W,H){g.fillStyle='#0b0c0f';g.fillRect(0,0,W,H);g.fillSty
 function cabinFrame(dt){if(!cabin)return;const inside=camMode===3&&!(S.tor||S.torCam>0);cabin.visible=inside;const hm=inside&&C.ap?'hidden':'';if(mapboxEl.style.visibility!==hm)mapboxEl.style.visibility=hm;
   const gm=inside?(S.cracked?crackIn:glassIn):(S.cracked?crackedM:glassM);if(body.material[1]!==gm)body.material[1]=gm;
   if(S.fire>0||S.wet||S.sunk)S.scrOff=(S.scrOff||0)+dt;
+  if(TK.t>0){TK.t-=dt;if(TK.t<=0)TK.t=0;}if(TK.thx>0)TK.thx=Math.max(0,TK.thx-dt);if(AP.on)TK.t=TK.thx=0;
   if(!inside)return;cabSpin.rotation.z=-S.steer*(C.thr?2.4:3.2);
   scrT-=dt;if(scrT<=0){scrT=0.1;const dmg=(S.dmg.f+S.dmg.r+S.dmg.l+S.dmg.ri)/4,off=S.scrOff||0;
     for(const s of scr){const g=s.g,W=s.cv.width,H=s.cv.height;
@@ -794,8 +816,12 @@ function apFind(){let best=null,bd=1e9;const f=fwd(S.th);
   return best;}
 function apTrack(){const R=AP.R;let bs=AP.s,bd=1e9;for(let ds=-6;ds<=26;ds+=1){const p=rAt(R,AP.s+ds),d=(p[0]-S.x)**2+(p[1]-S.z)**2;if(d<bd){bd=d;bs=AP.s+ds;}}AP.s=R.open?clamp(bs,0,R.L):((bs%R.L)+R.L)%R.L;return Math.sqrt(bd);}
 function apUI(){const b=$('bAP');b.classList.toggle('on',AP.on&&AP.mode==='lane');const e=$('apb');e.textContent=AP.mode==='dest'?'SELF DRIVE':'AUTOPILOT';}
+// like Tesla: after the driver takes over, the tablet asks why
+const TK={t:0,thx:0,boxes:[],pick:''};
+function askWhy(){if(!C.ap)return;TK.t=15;TK.thx=0;TK.pick='';}
+function answerWhy(i){if(TK.t<=0)return;const L=['Navigation','Critical','Parking','Other'];TK.pick=i<0?'':L[i];TK.t=0;TK.thx=i<0?0:2.5;scrT=0;}
 function apOff(msg,t){if(!AP.on)return;AP.on=false;AP.up=AP.dn=0;AP.rev=false;apUI();if(msg)toast(t||'Autopilot off');}
-function toggleAP(){if(AP.on){apOff(true,AP.mode==='dest'?'Self drive off':'Autopilot off');return;}if(!C.ap){toast('Autopilot is only on the Tesla Model 3 and Roadster');return;}
+function toggleAP(){if(AP.on){apOff(true,AP.mode==='dest'?'Self drive off':'Autopilot off');askWhy();return;}if(!C.ap){toast('Autopilot is only on the Tesla Model 3 and Roadster');return;}
   if(S.tor||!S.ground||S.wet||S.sunk||S.totaled){toast('Autopilot can\'t drive right now');return;}
   const b=apFind();if(!b){toast('Autopilot: drive onto a road, in the right-hand lane, then press P');return;}
   Object.assign(AP,{on:true,mode:'lane',R:ROUTES[b.ri],ri:b.ri,s:b.s,t:0,up:0,dn:0,steer:S.steer,rev:false});apUI();toast('Autopilot on · steer or brake to take over');}
@@ -846,7 +872,7 @@ function sdStart(k){const D=SPAWNS[k];if(!D)return;if(S.tor||S.sunk||S.wet||S.to
   const R=sdPlan(D);if(!R){toast('Self drive: drive onto a road first, then pick a place');return;}
   Object.assign(AP,{on:true,mode:'dest',R,s:0,t:0,up:0,dn:0,steer:S.steer,rev:false,revT:0,stuckT:0,replan:0,dest:D,name:placeName(k)});apUI();toast('Self driving to '+AP.name+' · steer or brake to take over');}
 function apStep(dt){if(!AP.on)return;
-  if(K.down||K.left||K.right||K.hb){apOff(true,(AP.mode==='dest'?'Self drive':'Autopilot')+' off: you took over');return;}
+  if(K.down||K.left||K.right||K.hb){apOff(true,(AP.mode==='dest'?'Self drive':'Autopilot')+' off: you took over');askWhy();return;}
   if(S.tor||S.sunk||S.wet||S.totaled){apOff(true,AP.mode==='dest'?'Self drive off':'Autopilot off');return;}
   if(!S.ground){AP.up=AP.dn=0;return;}
   if(--AP.t>0)return;AP.t=6;const dT=6*DT;
@@ -924,7 +950,7 @@ buildCar();
 const S={x:0,y:0,z:0,th:0,vx:0,vz:0,w:0,vy:0,ground:true,steer:0,dmg:{f:0,r:0,l:0,ri:0},ext:{...EXT0},cracked:false,pitch:0,roll:0,accF:0,accL:0,slip:0,totaled:false,top:0,best:0,air:null,gas:1,hov:false,flipT:0,puff:0,fire:0,charT:0,wet:false,float:0,sunk:false};const want={jump:0,flip:0};
 const SPAWNS={twr:{x:-62,z:-56,th:0},hwy:{x:HW0+6,z:-78,th:PI/2},lot:{x:LX-30,z:LZ-44,th:PI/2},forest:{x:-380,z:95,th:0},pond:{x:350,z:-150,th:PI},bridge:{x:-285,z:-362,th:PI/2},homes:{x:-282,z:-452.5,th:PI/2},cats:{x:29,z:245,th:PI/2},city:{x:390,z:60,th:0},cliff:{x:-606,z:182,th:0}};let spawnAt='hwy';
 function spawn(){const s=SPAWNS[spawnAt];Object.assign(S,{x:s.x,z:s.z,th:s.th,y:0,vx:0,vz:0,w:0,vy:0,ground:true,steer:0,air:null,gas:1,hov:false,flipT:0,fire:0,wet:false,scrOff:0,float:0,sunk:false,tor:null,torCam:0,pud:false});charAmt=0;camPos.set(s.x-8*Math.sin(s.th),3,s.z-8*Math.cos(s.th));}
-function repair(msg=true){apOff(false);spawn();S.dmg={f:0,r:0,l:0,ri:0};S.ext={...EXT0};S.cracked=false;S.totaled=false;
+function repair(msg=true){apOff(false);TK.t=TK.thx=0;spawn();S.dmg={f:0,r:0,l:0,ri:0};S.ext={...EXT0};S.cracked=false;S.totaled=false;
   deform.forEach(d=>{d.m.geometry.attributes.position.array.set(d.orig);refresh(d);});
   detach.forEach(d=>{if(d.m.parent!==car){const i=debris.findIndex(o=>o.m===d.m);if(i>=0)debris.splice(i,1);car.add(d.m);}d.m.position.copy(d.p);d.m.quaternion.copy(d.q);d.off=false;});
   wheels.forEach(w=>{if(w.off){const i=debris.findIndex(o=>o.m===w.pivot);if(i>=0)debris.splice(i,1);car.add(w.pivot);}w.pivot.position.copy(w.p);w.pivot.rotation.set(0,0,0);w.bend=0;w.off=false;});
@@ -1638,7 +1664,7 @@ function cycFrame(dt){for(const c of CYC){const d=Math.hypot(c.x-camera.position
 const K={up:0,down:0,left:0,right:0,hb:0,boost:0,hover:0};
 const map={KeyW:'up',ArrowUp:'up',KeyS:'down',ArrowDown:'down',KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right',Space:'hb',ShiftLeft:'boost',ShiftRight:'boost',KeyK:'hover'};
 addEventListener('keydown',e=>{if(map[e.code]){K[map[e.code]]=1;e.preventDefault();}
-  if(e.repeat||!running)return;if(e.code==='KeyJ')want.jump=1;if(e.code==='KeyF')want.flip=1;if(/^Digit[1-4]$/.test(e.code))selectCar(+e.code[5]-1);if(e.code==='KeyN')selectCar((CARS.indexOf(C)+1)%CARS.length);if(e.code==='KeyR')repair();if(e.code==='KeyC')cycleCam();if(e.code==='KeyV')setCam(camMode===3?0:3);if(e.code==='KeyP')toggleAP();if(e.code==='KeyT'){resetProps();resetNpcs();resetCyc();toast('Props, traffic and cyclists reset');}if(e.code==='KeyQ')honkStart();if(e.code==='KeyG')toggleTraffic();if(e.code==='KeyM')toggleMute();if(e.code==='KeyH')goTo('hwy');if(e.code==='KeyL')goTo('lot');if(e.code==='KeyB')goTo('twr');});
+  if(e.repeat||!running)return;if(e.code==='KeyJ')want.jump=1;if(e.code==='KeyF')want.flip=1;if(/^Digit[1-4]$/.test(e.code)){if(TK.t>0&&camMode===3)answerWhy(+e.code[5]-1);else selectCar(+e.code[5]-1);}if(e.code==='KeyN')selectCar((CARS.indexOf(C)+1)%CARS.length);if(e.code==='KeyR')repair();if(e.code==='KeyC')cycleCam();if(e.code==='KeyV')setCam(camMode===3?0:3);if(e.code==='KeyP')toggleAP();if(e.code==='KeyT'){resetProps();resetNpcs();resetCyc();toast('Props, traffic and cyclists reset');}if(e.code==='KeyQ')honkStart();if(e.code==='KeyG')toggleTraffic();if(e.code==='KeyM')toggleMute();if(e.code==='KeyH')goTo('hwy');if(e.code==='KeyL')goTo('lot');if(e.code==='KeyB')goTo('twr');});
 addEventListener('keyup',e=>{if(map[e.code])K[map[e.code]]=0;if(e.code==='KeyQ')honkStop();});
 addEventListener('blur',()=>{for(const k in K)K[k]=0;honkStop();});
 document.querySelectorAll('#touch button,#tthr button').forEach(b=>{const k=b.dataset.k;
@@ -1655,11 +1681,11 @@ $('bRepair').onclick=()=>repair();$('bCam').onclick=cycleCam;$('bProps').onclick
 $('goSel').onchange=e=>{const v=e.target.value;e.target.value='';e.target.blur();if(v)goTo(v);};
 {const hb=$('bHonk');hb.addEventListener('pointerdown',e=>{e.preventDefault();hb.classList.add('on');honkStart();});['pointerup','pointercancel','pointerleave'].forEach(t=>hb.addEventListener(t,()=>{hb.classList.remove('on');honkStop();}));}
 $('bTraffic').onclick=toggleTraffic;{const sd=$('sdSel');[...$('goSel').options].slice(1).forEach(o=>sd.add(new Option(o.textContent.replace(/\s*\(.\)$/,''),o.value)));sd.add(new Option('⏹ Stop self drive','stop'));
-  sd.onchange=e=>{const v=e.target.value;e.target.value='';e.target.blur();if(v==='stop')apOff(true,'Self drive off');else if(v)sdStart(v);};}
+  sd.onchange=e=>{const v=e.target.value;e.target.value='';e.target.blur();if(v==='stop'){const w=AP.on;apOff(true,'Self drive off');if(w)askWhy();}else if(v)sdStart(v);};}
 $('timeSel').onchange=e=>{setTime(e.target.value);e.target.blur();};$('bAP').onclick=e=>{toggleAP();e.currentTarget.blur();};$('bDrv').onclick=e=>{setCam(camMode===3?0:3);e.currentTarget.blur();};
 function selectCar(i){C=CARS[i];debris.forEach(d=>scene.remove(d.m));debris.length=0;paintCol.setHex(COLORS[C.col][1]).convertSRGBToLinear();buildCar();
   document.querySelectorAll('#cars button').forEach((b,j)=>b.classList.toggle('sel',j===i));document.querySelectorAll('#sw button').forEach((b,j)=>b.classList.toggle('sel',j===C.col));
-  apOff(false);$('bAP').style.display=C.ap?'':'none';$('carname').textContent=C.name+' · 350 × 350 block world';$('gasrow').hidden=$('gasbar').hidden=!C.thr;
+  apOff(false);TK.t=TK.thx=0;$('bAP').style.display=C.ap?'':'none';$('carname').textContent=C.name+' · 350 × 350 block world';$('gasrow').hidden=$('gasbar').hidden=!C.thr;
   $('extra').innerHTML=C.thr?'<b>Shift</b> boost · <b>J</b> jump · <b>K</b> hover · <b>F</b> flip':C.hop?'<b>J</b> suspension hop':'';
   $('tthr').style.display=coarse&&(C.thr||C.hop)?'flex':'none';document.querySelectorAll('#tthr [data-t]').forEach(b=>b.hidden=!C.thr);
   S.top=0;repair(false);if(running)toast(C.name);}
@@ -1844,11 +1870,11 @@ function setTime(v){const e=$('timeSel');
   DN.mode='cycle';DN.t={sunrise:DAYLEN-14,noon:150,sunset:286,midnight:450}[v]??DN.t;if(v!=='cycle')toast({sunrise:'🌅 Sunrise',noon:'☀️ Noon',sunset:'🌇 Sunset',midnight:'🌙 Night time'}[v]);e.value='cycle';}
 
 // ---------- frame ----------
-const camPos=new THREE.Vector3(),camLook=new THREE.Vector3();let last=performance.now(),acc=0;
+const camPos=new THREE.Vector3(),camLook=new THREE.Vector3(),camCar=new THREE.Vector3();let last=performance.now(),acc=0;
 spawn();
 function frame(now){
   requestAnimationFrame(frame);
-  let dt=Math.min(0.05,(now-last)/1000);last=now;
+  let dt=clamp((now-last)/1000,0,0.05);last=now;
   if(running){acc+=dt;let n=0;while(acc>=DT&&n<12){step(DT);acc-=DT;n++;}if(n>=12)acc=0;}
   const f=fwd(S.th),l=lat(S.th),vf=S.vx*f[0]+S.vz*f[1],sp=Math.hypot(S.vx,S.vz);
   liftM.position.set((EL.x0+EL.x1)/2,Math.max(0.03,EL.y)-0.2,(EL.z0+EL.z1)/2);
@@ -1901,6 +1927,8 @@ function frame(now){
   else if(camMode===1||camMode===3){car.updateMatrixWorld();rig=true;const v=camMode===1?CAM.hood:CAM.eye;tgtP=new THREE.Vector3(v.x,v.y,v.z).applyMatrix4(car.matrixWorld);tgtL=new THREE.Vector3(v.x,v.y-v.dn,v.z+20).applyMatrix4(car.matrixWorld);}
   else{tgtP=new THREE.Vector3(S.x-f[0]*16,S.y+22,S.z-f[1]*16);tgtL=new THREE.Vector3(S.x,S.y,S.z);}
   if(S.tor||S.torCam>0){const ox=S.x-TOR.x,oz=S.z-TOR.z,od=Math.hypot(ox,oz)||1;tgtP=new THREE.Vector3(S.x+ox/od*24,S.y+6,S.z+oz/od*24);tgtL=new THREE.Vector3(S.x,S.y+1,S.z);rig=false;}
+  {const mx=S.x-camCar.x,mz=S.z-camCar.z;if(!rig&&mx*mx+mz*mz<900){camPos.x+=mx;camPos.z+=mz;camLook.x+=mx;camLook.z+=mz;}camCar.set(S.x,S.y,S.z);}
+  {const nr=rig?0.1:0.5;if(camera.near!==nr){camera.near=nr;camera.updateProjectionMatrix();}}
   if(rig){camPos.copy(tgtP);camLook.copy(tgtL);camera.position.copy(camPos);camera.up.set(0,1,0).applyQuaternion(car.quaternion);camera.lookAt(camLook);}else{camera.up.set(0,1,0);
   camPos.lerp(tgtP,kc);if(pondG(camPos.x,camPos.z)<WL+0.3)camPos.y=Math.max(camPos.y,WL+0.55);camLook.lerp(tgtL,Math.min(1,kc*1.6));camera.position.copy(camPos);camera.lookAt(camLook);}cabinFrame(dt);
   const fov=(camMode===3?70:65)+Math.min(camMode===3?8:15,sp*0.22);if(Math.abs(camera.fov-fov)>0.05){camera.fov=lerp(camera.fov,fov,0.1);camera.updateProjectionMatrix();}
