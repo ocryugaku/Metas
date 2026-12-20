@@ -53,6 +53,8 @@ select:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #touch div{display:flex;gap:10px;pointer-events:auto}
 #touch button{width:72px;height:72px;font-size:26px;border-radius:18px;background:rgba(255,255,255,.85);box-shadow:0 4px 0 rgba(0,0,0,.35)}
 #touch button.on,#tthr button.on{background:var(--acc)}
+body.pad #touch,body.pad #tthr{display:none!important}
+#bTilt.on{background:var(--acc)}
 #tthr{position:fixed;right:12px;bottom:100px;display:none;gap:8px}#tthr button{min-width:60px;background:rgba(255,255,255,.85);box-shadow:0 4px 0 rgba(0,0,0,.35)}
 #cars{display:grid;gap:8px;margin:6px 0 16px}#cars button{text-align:left;padding:9px 12px;background:#232936;color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.4);border:2px solid transparent;min-height:0}
 #cars button.sel{border-color:var(--acc)}#cars b{display:block;font-size:16px}#cars span{font-weight:500;font-size:13px;color:var(--mut);line-height:1.35;display:block}
@@ -90,6 +92,7 @@ select:focus-visible{outline:3px solid #fff;outline-offset:2px}
   <button id="bAP" class="ghost">Autopilot <kbd>P</kbd></button>
   <button id="bProps" class="ghost">Reset props <kbd>T</kbd></button>
   <button id="bMute" class="ghost">Sound on <kbd>M</kbd></button>
+  <button id="bTilt" class="ghost" hidden>📱 Tilt steer</button>
 </div>
 <div id="alt" class="tile"><div class="al">ALTITUDE</div><div id="altv">0<small>ft</small></div><div id="alts">0 blocks up</div></div>
 <div id="speed" class="tile"><div id="spd">0<small>km/h</small></div><div id="sub"><span id="gear">P</span><span id="apb" hidden>AUTOPILOT</span><span id="mph">0 mph</span></div><div id="top2">Top 0 km/h · best jump 0 m</div><div id="wxline">☀️ Clear</div><div id="tline">☀️ Day</div></div>
@@ -1666,11 +1669,52 @@ const map={KeyW:'up',ArrowUp:'up',KeyS:'down',ArrowDown:'down',KeyA:'left',Arrow
 addEventListener('keydown',e=>{if(map[e.code]){K[map[e.code]]=1;e.preventDefault();}
   if(e.repeat||!running)return;if(e.code==='KeyJ')want.jump=1;if(e.code==='KeyF')want.flip=1;if(/^Digit[1-4]$/.test(e.code)){if(TK.t>0&&camMode===3)answerWhy(+e.code[5]-1);else selectCar(+e.code[5]-1);}if(e.code==='KeyN')selectCar((CARS.indexOf(C)+1)%CARS.length);if(e.code==='KeyR')repair();if(e.code==='KeyC')cycleCam();if(e.code==='KeyV')setCam(camMode===3?0:3);if(e.code==='KeyP')toggleAP();if(e.code==='KeyT'){resetProps();resetNpcs();resetCyc();toast('Props, traffic and cyclists reset');}if(e.code==='KeyQ')honkStart();if(e.code==='KeyG')toggleTraffic();if(e.code==='KeyM')toggleMute();if(e.code==='KeyH')goTo('hwy');if(e.code==='KeyL')goTo('lot');if(e.code==='KeyB')goTo('twr');});
 addEventListener('keyup',e=>{if(map[e.code])K[map[e.code]]=0;if(e.code==='KeyQ')honkStop();});
-addEventListener('blur',()=>{for(const k in K)K[k]=0;honkStop();});
+addEventListener('blur',()=>{for(const k in K)K[k]=0;if(typeof PAD!=='undefined')PAD.last={};honkStop();});
 document.querySelectorAll('#touch button,#tthr button').forEach(b=>{const k=b.dataset.k;
   b.addEventListener('pointerdown',e=>{e.preventDefault();initAudio();if(b.dataset.h!=null)honkStart();else if(b.dataset.a)want[b.dataset.a]=1;else K[k]=1;b.classList.add('on');});
   ['pointerup','pointercancel','pointerleave'].forEach(t=>b.addEventListener(t,()=>{if(b.dataset.h!=null)honkStop();else K[k]=0;b.classList.remove('on');}));});
 if(matchMedia('(pointer:coarse)').matches)$('touch').style.display='flex';
+// ---------- game controller (Nintendo Switch Pro Controller / Joy-Cons paired over Bluetooth) ----------
+// standard layout positions: 0 bottom (B), 1 right (A), 2 left (Y), 3 top (X), 4 L, 5 R, 6 ZL, 7 ZR, 8 minus, 9 plus, 10/11 stick clicks, 12-15 d-pad
+const PAD={idx:-1,prev:[],ax:0,dl:0,dr:0,swap:false,last:{},msgT:0};
+addEventListener('gamepadconnected',e=>{PAD.idx=e.gamepad.index;document.body.classList.add('pad');toast('🎮 Controller connected · ZR gas · ZL brake · left stick steers');});
+addEventListener('gamepaddisconnected',e=>{if(e.gamepad.index===PAD.idx){PAD.idx=-1;document.body.classList.remove('pad');for(const k of ['up','down','left','right','hb','boost','hover'])K[k]=0;honkStop();toast('Controller disconnected');}});
+function padSet(k,v){if(PAD.last[k]!==v){PAD.last[k]=v;K[k]=v;}}  // only write when the controller changes, so the keyboard still works
+function padPoll(){if(!navigator.getGamepads)return;const L=navigator.getGamepads();let g=L[PAD.idx];
+  if(!g){g=[...L].find(x=>x&&x.connected);if(!g)return;PAD.idx=g.index;document.body.classList.add('pad');}
+  const B=i=>g.buttons[i]?(g.buttons[i].value>0.1||g.buttons[i].pressed):false,V=i=>g.buttons[i]?Math.max(g.buttons[i].value,g.buttons[i].pressed?1:0):0;
+  const sw=PAD.swap,bB=sw?1:0,bA=sw?0:1,bY=sw?3:2,bX=sw?2:3;
+  const down=i=>B(i)&&!PAD.prev[i];
+  // steering: left stick (smooth) or d-pad left/right; small dead zone, then a gentle curve for fine control
+  let x=g.axes[0]||0;const dz=0.12;x=Math.abs(x)<dz?0:Math.sign(x)*(Math.abs(x)-dz)/(1-dz);x=Math.sign(x)*Math.pow(Math.abs(x),1.3);
+  if(B(14))x=-1;if(B(15))x=1;x=Math.round(x*50)/50;
+  if(!TILT.on){padSet('left',x<0?-x:0);padSet('right',x>0?x:0);}
+  padSet('up',Math.round(V(7)*20)/20);padSet('down',Math.round(V(6)*20)/20);padSet('hb',B(bB)?1:0);padSet('boost',B(5)?1:0);padSet('hover',B(11)?1:0);
+  if(B(8)&&B(9)&&!PAD.combo){PAD.combo=true;PAD.swap=!PAD.swap;toast(PAD.swap?'Buttons swapped: A/B and X/Y':'Buttons back to normal');}
+  const up=i=>!B(i)&&PAD.prev[i];if(PAD.combo&&!B(8)&&!B(9))PAD.combo=false,PAD.comboEnd=true;
+  {
+  if(running){
+    if(down(bA)){initAudio();honkStart();}if(!B(bA)&&PAD.prev[bA])honkStop();
+    if(down(bX))cycleCam();if(down(bY))setCam(camMode===3?0:3);
+    if(down(4))want.jump=1;if(down(13))want.flip=1;if(down(12))toggleAP();
+    if(!PAD.combo&&!PAD.comboEnd){if(up(9))repair();if(up(8))selectCar((CARS.indexOf(C)+1)%CARS.length);}}}
+  if(!B(8)&&!B(9))PAD.comboEnd=false;
+  PAD.prev=g.buttons.map((b,i)=>B(i));}
+// ---------- tilt steering: hold the iPad like a steering wheel ----------
+// (the browser can't read a Joy-Con's motion sensor, but it can read the iPad's own)
+const TILT={on:false,zero:null,ang:0,got:0,want:false};
+function tiltAngle(e){const g=e.accelerationIncludingGravity;if(!g||g.x==null)return null;
+  const a=((screen.orientation&&screen.orientation.angle)!=null?screen.orientation.angle:(window.orientation||0))*Math.PI/180;
+  const r=g.x*Math.cos(a)-g.y*Math.sin(a),u=g.x*Math.sin(a)+g.y*Math.cos(a);if(Math.hypot(r,u)<3)return null;return Math.atan2(r,-u);}
+function onMotion(e){const t=tiltAngle(e);if(t==null)return;TILT.got++;if(TILT.zero==null)TILT.zero=t;let d=t-TILT.zero;d=Math.atan2(Math.sin(d),Math.cos(d));TILT.ang=d;}
+function tiltApply(){if(!TILT.on)return;const deg=TILT.ang*180/Math.PI,dz=2.5,full=28;let x=Math.abs(deg)<dz?0:Math.sign(deg)*Math.min(1,(Math.abs(deg)-dz)/(full-dz));x=Math.round(x*50)/50;
+  K.left=x<0?-x:0;K.right=x>0?x:0;}
+function tiltOff(msg){TILT.on=false;removeEventListener('devicemotion',onMotion);K.left=K.right=0;$('bTilt').classList.remove('on');$('bTilt').textContent='📱 Tilt steer';if(msg)toast(msg);}
+async function tiltToggle(){if(TILT.on){tiltOff('Tilt steering off');return;}
+  try{if(typeof DeviceMotionEvent!=='undefined'&&DeviceMotionEvent.requestPermission){const r=await DeviceMotionEvent.requestPermission();if(r!=='granted'){toast('Tilt steering needs motion access');return;}}}catch(err){toast('Tilt steering is blocked here · try opening the game full screen');return;}
+  TILT.zero=null;TILT.got=0;TILT.on=true;addEventListener('devicemotion',onMotion);$('bTilt').classList.add('on');$('bTilt').textContent='📱 Tilt steer on';
+  toast('Hold the iPad level like a wheel · tilt to steer');setTimeout(()=>{if(TILT.on&&!TILT.got)tiltOff('Tilt steering is blocked here · try opening the game full screen');},1500);}
+if(matchMedia('(pointer:coarse)').matches&&typeof DeviceMotionEvent!=='undefined'){$('bTilt').hidden=false;$('bTilt').onclick=e=>{e.currentTarget.blur();tiltToggle();};}
 let camMode=0;const camNames=['Chase cam','Hood cam','Sky cam','Driver cam'];
 function setCam(m){camMode=m;toast(camNames[m]);}
 function cycleCam(){setCam((camMode+1)%4);}
@@ -1873,7 +1917,7 @@ function setTime(v){const e=$('timeSel');
 const camPos=new THREE.Vector3(),camLook=new THREE.Vector3(),camCar=new THREE.Vector3();let last=performance.now(),acc=0;
 spawn();
 function frame(now){
-  requestAnimationFrame(frame);
+  requestAnimationFrame(frame);padPoll();tiltApply();
   let dt=clamp((now-last)/1000,0,0.05);last=now;
   if(running){acc+=dt;let n=0;while(acc>=DT&&n<12){step(DT);acc-=DT;n++;}if(n>=12)acc=0;}
   const f=fwd(S.th),l=lat(S.th),vf=S.vx*f[0]+S.vz*f[1],sp=Math.hypot(S.vx,S.vz);
