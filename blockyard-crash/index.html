@@ -53,7 +53,10 @@ select:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #touch div{display:flex;gap:10px;pointer-events:auto}
 #touch button{width:72px;height:72px;font-size:26px;border-radius:18px;background:rgba(255,255,255,.85);box-shadow:0 4px 0 rgba(0,0,0,.35)}
 #touch button.on,#tthr button.on{background:var(--acc)}
-body.pad #touch,body.pad #tthr{display:none!important}
+body.pad #touch,body.pad #tthr,body.pad #thonk{display:none!important}
+#bMute{position:fixed;left:12px;bottom:270px;width:40px;height:40px;min-height:0;padding:0;border-radius:50%;font-size:19px;line-height:1;display:flex;align-items:center;justify-content:center;background:rgba(20,24,32,.72);box-shadow:none}
+#thonk{position:fixed;left:12px;top:40%;display:none}#thonk button{width:62px;height:62px;font-size:24px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 4px 0 rgba(0,0,0,.35)}#thonk button.on{background:var(--acc)}
+@media(max-width:600px){#bMute{bottom:300px;width:34px;height:34px;font-size:16px}}
 #bTilt.on{background:var(--acc)}
 #tthr{position:fixed;right:12px;bottom:100px;display:none;gap:8px}#tthr button{min-width:60px;background:rgba(255,255,255,.85);box-shadow:0 4px 0 rgba(0,0,0,.35)}
 #cars{display:grid;gap:8px;margin:6px 0 16px}#cars button{text-align:left;padding:9px 12px;background:#232936;color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.4);border:2px solid transparent;min-height:0}
@@ -84,14 +87,9 @@ body.pad #touch,body.pad #tthr{display:none!important}
   <select id="sdSel" aria-label="Self drive to a place"><option value="">🚗 Self drive to…</option></select>
   <select id="wxSel" aria-label="Weather"><option value="clear">☀️ Clear</option><option value="rain">🌧️ Rain</option><option value="storm">⛈️ Thunderstorm</option><option value="snow">❄️ Snow</option><option value="hail">🧊 Hail</option><option value="tornado">🌪️ Tornado</option><option value="quake">🫨 Earthquake</option><option value="bigquake">🕳️ Earthquake + sinkhole</option></select>
   <select id="timeSel" aria-label="Time of day"><option value="cycle">🔄 Day &amp; night</option><option value="sunrise">🌅 Sunrise now</option><option value="noon">☀️ Noon now</option><option value="sunset">🌇 Sunset now</option><option value="midnight">🌙 Night now</option><option value="day">☀️ Always day</option><option value="night">🌙 Always night</option></select>
-  <button id="bWxRand" class="ghost" aria-label="Random weather">🎲<span class="lbl"> Random weather</span> <kbd>X</kbd></button>
-  <button id="bHonk" class="ghost">Honk <kbd>Q</kbd></button>
-  <button id="bTraffic" class="ghost">Traffic on <kbd>G</kbd></button>
   <button id="bCam" class="ghost">Camera <kbd>C</kbd></button>
   <button id="bDrv" class="ghost">Driver cam <kbd>V</kbd></button>
-  <button id="bAP" class="ghost">Autopilot <kbd>P</kbd></button>
   <button id="bProps" class="ghost">Reset world <kbd>T</kbd></button>
-  <button id="bMute" class="ghost">Sound on <kbd>M</kbd></button>
   <button id="bTilt" class="ghost" hidden>📱 Tilt steer</button>
 </div>
 <div id="alt" class="tile"><div class="al">ALTITUDE</div><div id="altv">0<small>ft</small></div><div id="alts">0 blocks up</div></div>
@@ -114,9 +112,11 @@ body.pad #touch,body.pad #tthr{display:none!important}
   <div class="bar" id="gasbar" hidden><i id="gasb" style="background:#7fd4ff"></i></div>
 </div>
 <div id="toast"></div>
-<div id="mapbox" class="tile"><canvas id="map" width="600" height="600"></canvas><div id="help"><b>W/↑</b> drive · <b>S/↓</b> brake · <b>A D</b> steer · <b>Space</b> handbrake · <b>Q</b> honk · <b>G</b> traffic · <b>X</b> random weather<div id="extra"></div></div></div>
+<button id="bMute" aria-label="Sound on (M)" title="Sound (M)">🔊</button>
+<div id="thonk"><button data-h aria-label="Honk">📣</button></div>
+<div id="mapbox" class="tile"><canvas id="map" width="600" height="600"></canvas><div id="help"><b>W/↑</b> drive · <b>S/↓</b> brake · <b>A D</b> steer · <b>Space</b> handbrake · <b>Q</b> honk · <b>M</b> sound<div id="extra"></div></div></div>
 <div id="tthr"><button data-k="boost" data-t aria-label="Thruster boost">Boost</button><button data-k="hover" data-t aria-label="Hover">Hover</button><button data-a="flip" data-t aria-label="Flip">Flip</button><button data-a="jump" aria-label="Jump">Jump</button></div>
-<div id="touch"><div><button data-k="left" aria-label="Steer left">◀</button><button data-k="right" aria-label="Steer right">▶</button><button data-h aria-label="Honk">📣</button></div><div><button data-k="hb" aria-label="Handbrake">⏸</button><button data-k="down" aria-label="Brake">▼</button><button data-k="up" aria-label="Drive">▲</button></div></div>
+<div id="touch"><div><button data-k="left" aria-label="Steer left">◀</button><button data-k="right" aria-label="Steer right">▶</button></div><div><button data-k="hb" aria-label="Handbrake">⏸</button><button data-k="down" aria-label="Brake">▼</button><button data-k="up" aria-label="Drive">▲</button></div></div>
 <div id="start">
   <div class="card">
     <h1>Blockyard <span>Crash</span></h1>
@@ -835,7 +835,7 @@ function apFind(){let best=null,bd=1e9;const f=fwd(S.th);
     const q=P[(i+1)%n],tl=Math.hypot(q[0]-p[0],q[1]-p[1])||1,dot=((q[0]-p[0])*f[0]+(q[1]-p[1])*f[1])/tl;if(dot<0.6)continue;const sc=d+(1-dot)*12+(R.el&&S.y<2?20:0);if(sc<bd){bd=sc;best={ri,s:R.cum[i]};}}});
   return best;}
 function apTrack(){const R=AP.R;let bs=AP.s,bd=1e9;for(let ds=-6;ds<=26;ds+=1){const p=rAt(R,AP.s+ds),d=(p[0]-S.x)**2+(p[1]-S.z)**2;if(d<bd){bd=d;bs=AP.s+ds;}}AP.s=R.open?clamp(bs,0,R.L):((bs%R.L)+R.L)%R.L;return Math.sqrt(bd);}
-function apUI(){const b=$('bAP');b.classList.toggle('on',AP.on&&AP.mode==='lane');const e=$('apb');e.textContent=AP.mode==='dest'?'SELF DRIVE':'AUTOPILOT';}
+function apUI(){const e=$('apb');e.textContent=AP.mode==='dest'?'SELF DRIVE':'AUTOPILOT';}
 // like Tesla: after the driver takes over, the tablet asks why
 const TK={t:0,thx:0,boxes:[],pick:''};
 function askWhy(){if(!C.ap)return;TK.t=15;TK.thx=0;TK.pick='';}
@@ -843,7 +843,7 @@ function answerWhy(i){if(TK.t<=0)return;const L=['Navigation','Critical','Parkin
 function apOff(msg,t){if(!AP.on)return;AP.on=false;AP.up=AP.dn=0;AP.rev=false;apUI();if(msg)toast(t||'Autopilot off');}
 function toggleAP(){if(AP.on){apOff(true,AP.mode==='dest'?'Self drive off':'Autopilot off');askWhy();return;}if(!C.ap){toast('Autopilot is only on the Tesla Model 3 and Roadster');return;}
   if(S.tor||!S.ground||S.wet||S.sunk||S.totaled){toast('Autopilot can\'t drive right now');return;}
-  const b=apFind();if(!b){toast('Autopilot: drive onto a road, in the right-hand lane, then press P');return;}
+  const b=apFind();if(!b){toast('Autopilot: drive onto a road, in the right-hand lane, then pick Autopilot again (P)');return;}
   Object.assign(AP,{on:true,mode:'lane',R:ROUTES[b.ri],ri:b.ri,s:b.s,t:0,up:0,dn:0,steer:S.steer,rev:false});apUI();toast('Autopilot on · steer or brake to take over');}
 // the road network as a graph: every paved road's centre line, joined where roads meet
 let RG=null;
@@ -1193,7 +1193,7 @@ function resetNpc(n){if(n.cloned){n.meshes.forEach((m,i)=>{m.geometry.dispose();
   for(let k=0;k<8;k++){const p=routeAt(ROUTES[n.ri],n.s);if(Math.hypot(p[0]-S.x,p[1]-S.z)>16)break;n.s+=25;}
   n.pm.color.copy(n.col);placeNpc(n);n.grp.visible=npcsOn;}
 function resetNpcs(){npcs.forEach(resetNpc);}
-function toggleTraffic(){npcsOn=!npcsOn;resetNpcs();$('bTraffic').firstChild.textContent=npcsOn?'Traffic on ':'Traffic off ';toast(npcsOn?'Traffic on':'Traffic off');}
+function toggleTraffic(){npcsOn=!npcsOn;resetNpcs();toast(npcsOn?'Traffic on':'Traffic off');}
 // player car against an NPC car
 function carVsNpc(n){if(S.y>n.y+1.3||S.y+1.3<n.y)return;const r=sat(carBox(),npcBox(n));if(!r)return;
   const dyn=n.mode==='wreck',k=dyn?n.M/(M+n.M):1;S.x+=r.n[0]*r.d*k;S.z+=r.n[1]*r.d*k;if(dyn){n.x-=r.n[0]*r.d*(1-k);n.z-=r.n[1]*r.d*(1-k);}
@@ -1537,7 +1537,6 @@ function setWeather(w,msg=true){if(w==='random'){const o=WXT.filter(x=>x!=='clea
   const tip={rain:'wet roads and puddles',storm:'strong wind and lightning, hold the wheel',snow:'icy roads, and the lake will freeze over',hail:'hailstones dent the car',tornado:'it lasts about '+Math.round(TOR.life/60)+' minutes, keep away!'};
   if(msg)toast(WXN[w]+(tip[w]?' · '+tip[w]:''));}
 $('wxSel').onchange=e=>{const v=e.target.value;e.target.blur();if(v==='quake'||v==='bigquake'){e.target.value=WS.type;quakeStart(v==='bigquake');return;}setWeather(v);};
-$('bWxRand').onclick=()=>setWeather('random');
 addEventListener('keydown',e=>{if(!e.repeat&&running&&e.code==='KeyX')setWeather('random');});
 let startWx='clear';
 $('wxStart').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;startWx=b.dataset.w;$('wxStart').querySelectorAll('button').forEach(x=>x.classList.toggle('ghost',x!==b));});
@@ -1688,10 +1687,10 @@ addEventListener('keydown',e=>{if(map[e.code]){K[map[e.code]]=1;e.preventDefault
   if(e.repeat||!running)return;if(e.code==='KeyJ')want.jump=1;if(e.code==='KeyF')want.flip=1;if(/^Digit[1-4]$/.test(e.code)){if(TK.t>0&&camMode===3)answerWhy(+e.code[5]-1);else selectCar(+e.code[5]-1);}if(e.code==='KeyN')selectCar((CARS.indexOf(C)+1)%CARS.length);if(e.code==='KeyR')repair();if(e.code==='KeyC')cycleCam();if(e.code==='KeyV')setCam(camMode===3?0:3);if(e.code==='KeyP')toggleAP();if(e.code==='KeyT'){resetProps();resetNpcs();resetCyc();resetDestruct();toast('World reset: houses, trees, roads, props and traffic');}if(e.code==='KeyQ')honkStart();if(e.code==='KeyG')toggleTraffic();if(e.code==='KeyM')toggleMute();if(e.code==='KeyH')goTo('hwy');if(e.code==='KeyL')goTo('lot');if(e.code==='KeyB')goTo('twr');});
 addEventListener('keyup',e=>{if(map[e.code])K[map[e.code]]=0;if(e.code==='KeyQ')honkStop();});
 addEventListener('blur',()=>{for(const k in K)K[k]=0;if(typeof PAD!=='undefined')PAD.last={};honkStop();});
-document.querySelectorAll('#touch button,#tthr button').forEach(b=>{const k=b.dataset.k;
+document.querySelectorAll('#touch button,#tthr button,#thonk button').forEach(b=>{const k=b.dataset.k;
   b.addEventListener('pointerdown',e=>{e.preventDefault();initAudio();if(b.dataset.h!=null)honkStart();else if(b.dataset.a)want[b.dataset.a]=1;else K[k]=1;b.classList.add('on');});
   ['pointerup','pointercancel','pointerleave'].forEach(t=>b.addEventListener(t,()=>{if(b.dataset.h!=null)honkStop();else K[k]=0;b.classList.remove('on');}));});
-if(matchMedia('(pointer:coarse)').matches)$('touch').style.display='flex';
+if(matchMedia('(pointer:coarse)').matches){$('touch').style.display='flex';$('thonk').style.display='block';}
 // ---------- game controller (Nintendo Switch Pro Controller / Joy-Cons paired over Bluetooth) ----------
 // standard layout positions: 0 bottom (B), 1 right (A), 2 left (Y), 3 top (X), 4 L, 5 R, 6 ZL, 7 ZR, 8 minus, 9 plus, 10/11 stick clicks, 12-15 d-pad
 const PAD={idx:-1,prev:[],ax:0,dl:0,dr:0,swap:false,last:{},msgT:0};
@@ -1736,18 +1735,17 @@ if(matchMedia('(pointer:coarse)').matches&&typeof DeviceMotionEvent!=='undefined
 let camMode=0;const camNames=['Chase cam','Hood cam','Sky cam','Driver cam'];
 function setCam(m){camMode=m;toast(camNames[m]);}
 function cycleCam(){setCam((camMode+1)%4);}
-function toggleMute(){muted=!muted;if(master)master.gain.value=muted?0:0.5;$('bMute').firstChild.textContent=muted?'Sound off ':'Sound on ';}
+function toggleMute(){muted=!muted;if(master)master.gain.value=muted?0:0.5;{const b=$('bMute');b.textContent=muted?'🔇':'🔊';b.setAttribute('aria-label',muted?'Sound off (M)':'Sound on (M)');}}
 const PLACES={hwy:'Highway start: floor it!',twr:'Tower: park on the yellow lift',lot:'Crash lot',forest:'Forest trails: hills, bumps and low grip',cliff:'The cliff: climb it, then drive off the end!',pond:'Lake: drive off the end of the pier',bridge:'Jump lane: floor it! Or move left onto the bridge (no guard rails)',homes:'Lakeside: houses and quiet streets',volcano:'Volcano: drive up the spiral road to the crater · don\'t fall in!',cats:'Cat garden: the cats are quick, go slow',city:'City: watch out for traffic'};
 function goTo(w){spawnAt=w;repair(false);toast(PLACES[w]);}
-$('bRepair').onclick=()=>repair();$('bCam').onclick=cycleCam;$('bProps').onclick=()=>{resetProps();resetNpcs();resetCyc();resetDestruct();toast('World reset: houses, trees, roads, props and traffic');};$('bMute').onclick=toggleMute;
+$('bRepair').onclick=()=>repair();$('bCam').onclick=cycleCam;$('bProps').onclick=()=>{resetProps();resetNpcs();resetCyc();resetDestruct();toast('World reset: houses, trees, roads, props and traffic');};$('bMute').onclick=e=>{toggleMute();e.currentTarget.blur();};
 $('goSel').onchange=e=>{const v=e.target.value;e.target.value='';e.target.blur();if(v)goTo(v);};
-{const hb=$('bHonk');hb.addEventListener('pointerdown',e=>{e.preventDefault();hb.classList.add('on');honkStart();});['pointerup','pointercancel','pointerleave'].forEach(t=>hb.addEventListener(t,()=>{hb.classList.remove('on');honkStop();}));}
-$('bTraffic').onclick=toggleTraffic;{const sd=$('sdSel');[...$('goSel').options].slice(1).forEach(o=>sd.add(new Option(o.textContent.replace(/\s*\(.\)$/,''),o.value)));sd.add(new Option('⏹ Stop self drive','stop'));
-  sd.onchange=e=>{const v=e.target.value;e.target.value='';e.target.blur();if(v==='stop'){const w=AP.on;apOff(true,'Self drive off');if(w)askWhy();}else if(v)sdStart(v);};}
-$('timeSel').onchange=e=>{setTime(e.target.value);e.target.blur();};$('bAP').onclick=e=>{toggleAP();e.currentTarget.blur();};$('bDrv').onclick=e=>{setCam(camMode===3?0:3);e.currentTarget.blur();};
+{const sd=$('sdSel');[...$('goSel').options].slice(1).forEach(o=>sd.add(new Option(o.textContent.replace(/\s*\(.\)$/,''),o.value)));sd.add(new Option('⏹ Stop self drive / autopilot','stop'));if(C.ap)sd.add(new Option('🛣️ Autopilot: follow this road','ap'),1);
+  sd.onchange=e=>{const v=e.target.value;e.target.value='';e.target.blur();if(v==='ap'){if(AP.on&&AP.mode==='dest')apOff(false);if(!AP.on)toggleAP();}else if(v==='stop'){const w=AP.on;apOff(true,'Self drive off');if(w)askWhy();}else if(v)sdStart(v);};}
+$('timeSel').onchange=e=>{setTime(e.target.value);e.target.blur();};$('bDrv').onclick=e=>{setCam(camMode===3?0:3);e.currentTarget.blur();};
 function selectCar(i){C=CARS[i];debris.forEach(d=>scene.remove(d.m));debris.length=0;paintCol.setHex(COLORS[C.col][1]).convertSRGBToLinear();buildCar();
   document.querySelectorAll('#cars button').forEach((b,j)=>b.classList.toggle('sel',j===i));document.querySelectorAll('#sw button').forEach((b,j)=>b.classList.toggle('sel',j===C.col));
-  apOff(false);TK.t=TK.thx=0;$('bAP').style.display=C.ap?'':'none';$('carname').textContent=C.name+' · 350 × 350 block world';$('gasrow').hidden=$('gasbar').hidden=!C.thr;
+  apOff(false);TK.t=TK.thx=0;{const sd=$('sdSel'),o=[...sd.options].find(x=>x.value==='ap');if(C.ap&&!o)sd.add(new Option('🛣️ Autopilot: follow this road','ap'),1);else if(!C.ap&&o)o.remove();}$('carname').textContent=C.name+' · 350 × 350 block world';$('gasrow').hidden=$('gasbar').hidden=!C.thr;
   $('extra').innerHTML=C.thr?'<b>Shift</b> boost · <b>J</b> jump · <b>K</b> hover · <b>F</b> flip':C.hop?'<b>J</b> suspension hop':'';
   $('tthr').style.display=coarse&&(C.thr||C.hop)?'flex':'none';document.querySelectorAll('#tthr [data-t]').forEach(b=>b.hidden=!C.thr);
   S.top=0;repair(false);if(running)toast(C.name);}
