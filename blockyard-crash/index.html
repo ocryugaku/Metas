@@ -87,7 +87,7 @@ body.pad #touch,body.pad #tthr,body.pad #thonk{display:none!important}
   <div class="tile brand">Blockyard Crash<small id="carname">Tesla Model 3 · 350 × 350 block world</small></div>
   <button id="bRepair">Repair <kbd>R</kbd></button>
   <button id="bCar" class="ghost">Next car <kbd>N</kbd></button>
-  <select id="goSel" aria-label="Go to a place"><option value="">Go to…</option><option value="hwy">Highway start (H)</option><option value="lot">Crash lot (L)</option><option value="twr">Tower (B)</option><option value="forest">Forest trails</option><option value="cliff">The cliff</option><option value="bridge">Lake bridge and jump</option><option value="homes">Lakeside houses</option><option value="volcano">Volcano</option><option value="pond">Lake pier</option><option value="cats">Cat garden</option><option value="city">City</option></select>
+  <select id="goSel" aria-label="Go to a place"><option value="">Go to…</option><option value="hwy">Highway start (H)</option><option value="hw2">Lake Highway</option><option value="hw3">City Highway</option><option value="hw4">Forest Highway</option><option value="lot">Crash lot (L)</option><option value="twr">Tower (B)</option><option value="forest">Forest trails</option><option value="cliff">The cliff</option><option value="bridge">Lake bridge and jump</option><option value="homes">Lakeside houses</option><option value="volcano">Volcano</option><option value="pond">Lake pier</option><option value="cats">Cat garden</option><option value="city">City</option></select>
   <select id="sdSel" aria-label="Self drive to a place"><option value="">🚗 Self drive to…</option></select>
   <select id="wxSel" aria-label="Weather"><option value="clear">☀️ Clear</option><option value="rain">🌧️ Rain</option><option value="storm">⛈️ Thunderstorm</option><option value="snow">❄️ Snow</option><option value="hail">🧊 Hail</option><option value="tornado">🌪️ Tornado</option><option value="quake">🫨 Earthquake</option><option value="bigquake">🕳️ Earthquake + sinkhole</option></select>
   <select id="timeSel" aria-label="Time of day"><option value="cycle">🔄 Day &amp; night</option><option value="sunrise">🌅 Sunrise now</option><option value="noon">☀️ Noon now</option><option value="sunset">🌇 Sunset now</option><option value="midnight">🌙 Night now</option><option value="day">☀️ Always day</option><option value="night">🌙 Always night</option></select>
@@ -136,7 +136,7 @@ body.pad #touch,body.pad #tthr,body.pad #thonk{display:none!important}
     <div id="plStart" class="chips"><button data-p="hwy">🛣️ Highway</button><button data-p="lot" class="ghost">💥 Crash lot</button><button data-p="bridge" class="ghost">🌉 Lakeside jump</button><button data-p="volcano" class="ghost">🌋 Volcano</button><button data-p="forest" class="ghost">🌲 Forest trail</button><button data-p="city" class="ghost">🏙️ City</button></div>
     <div class="go"><button id="goH">Start driving</button></div>
     <details><summary>Controls</summary><div class="keys"><b>W / ↑</b><span>Accelerate</span><b>S / ↓</b><span>Brake, then reverse</span><b>A D / ← →</b><span>Steer</span><b>Space</b><span>Handbrake (drift)</span><b>Q</b><span>Honk the horn</span><b>H · L · B</b><span>Go to highway · crash lot · tower (more places in the Go to menu)</span><b>R · C · T</b><span>Repair · camera · reset props and traffic</span><b>1–4 · N</b><span>Switch car</span><b>Shift · J · K · F</b><span>Roadster thrusters: boost · jump · hover (hold) · backflip</span><b>J</b><span>U9 suspension hop</span><b>I · M</b><span>Driver window · sound</span></div></details>
-    <details><summary>About this game</summary><p>A 350 × 350 block world with a long highway and jump ramp, a crash lot with a Smash Alley full of things to break, a 10-storey tower with an open roof, a hilly forest with winding, branching dirt trails and a big cliff to climb and drive off, Lakeside, a suburb of houses, a long lake bridge with no guard rails and an exit to a huge jump over the water, a pier to drive off, cyclists on the forest trails, a city with traffic lights, and a garden where a family of cats lives. Crash hard enough and cars catch fire. Pick the weather: rain, thunderstorm, snow, hail or a tornado.</p></details>
+    <details><summary>About this game</summary><p>A 350 × 350 block world with four busy highways, a jump ramp, a crash lot with a Smash Alley full of things to break, a 10-storey tower with an open roof, a hilly forest with winding, branching dirt trails and a big cliff to climb and drive off, Lakeside, a suburb of houses, a long lake bridge with no guard rails and an exit to a huge jump over the water, a pier to drive off, cyclists on the forest trails, a city with traffic lights, and a garden where a family of cats lives. Watch out: now and then a bad driver will try to ram you. Crash hard enough and cars catch fire. Pick the weather: rain, thunderstorm, snow, hail or a tornado.</p></details>
   </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -288,16 +288,16 @@ function addRamp(x0,x1,z0,z1,h,dir,back=true){
 
 // ---------- highway along the south (long) side ----------
 const HZ0=-86,HZ1=-70,RX0=100,RX1=124,HW0=-530;
-road(HW0,HZ0,RX1,HZ1,'hw',12);
+road(-644,HZ0,RX1,HZ1,'hw',12);
 addRamp(RX0,RX1,HZ0+2,HZ1-2,2.1,'x');
 const railM=mat(0xd8d3c8),railTex=tex(64,32,(g)=>{g.fillStyle='#d8d3c8';g.fillRect(0,0,64,32);g.fillStyle='#e03131';g.fillRect(0,0,32,32);},1,1);
 function rail(x0,x1,z){const len=x1-x0,t=railTex.clone();t.needsUpdate=true;t.repeat.set(len/4,1);box(len,0.95,0.5,new THREE.MeshLambertMaterial({map:t}),(x0+x1)/2,0.475,z);addStatic((x0+x1)/2,z,len/2,0.25,0.95);}
 const LX=-170,LZ=15; // crash lot centre
-rail(HW0,LX-6,HZ1-0.4);rail(LX+6,-68,HZ1-0.4);rail(-56,14,HZ1-0.4);rail(26,RX0,HZ1-0.4);rail(HW0,-306,HZ0-0.4);rail(-294,RX0,HZ0-0.4);
-solid(HW0-1.5,(HZ0+HZ1)/2,1.2,HZ1-HZ0,1.2,mat(0xc9c4b8));blocked.push([HW0-4,HZ0-3,RX1,HZ1+3]);
+rail(-640,LX-6,HZ1-0.4);rail(LX+6,-68,HZ1-0.4);rail(-56,14,HZ1-0.4);rail(26,RX0,HZ1-0.4);rail(-640,-306,HZ0-0.4);rail(-294,14,HZ0-0.4);rail(26,RX0,HZ0-0.4);
+blocked.push([-644,HZ0-3,RX1,HZ1+3]);
 // distance signs
-function sign(x,z,text,col='#1f7a3a',ry=-PI/2,y0=0){const t=tex(256,96,(g,w,h)=>{g.fillStyle=col;g.fillRect(0,0,w,h);g.strokeStyle='#fff';g.lineWidth=6;g.strokeRect(6,6,w-12,h-12);g.fillStyle='#fff';g.font='800 44px Rubik, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(text,w/2,h/2+2);});
-  const p=mat(0x5a6170),cx=Math.cos(ry)*2,cz=-Math.sin(ry)*2;box(0.2,4,0.2,p,x-cx,2+y0,z-cz);box(0.2,4,0.2,p,x+cx,2+y0,z+cz);const b=new THREE.Mesh(new THREE.PlaneGeometry(5,1.9),new THREE.MeshLambertMaterial({map:t,side:THREE.DoubleSide}));b.position.set(x,4.2+y0,z);b.rotation.y=ry;scene.add(b);}
+function sign(x,z,text,col='#1f7a3a',ry=-PI/2,y0=0){const t=tex(256,96,(g,w,h)=>{g.fillStyle=col;g.fillRect(0,0,w,h);g.strokeStyle='#fff';g.lineWidth=6;g.strokeRect(6,6,w-12,h-12);g.fillStyle='#fff';let fs=44;do g.font='800 '+fs+'px Rubik, sans-serif';while(g.measureText(text).width>w-30&&--fs>14);g.textAlign='center';g.textBaseline='middle';g.fillText(text,w/2,h/2+2);});
+  const p=mat(0x5a6170),cx=Math.cos(ry)*2,cz=-Math.sin(ry)*2;box(0.2,4,0.2,p,x-cx,2+y0,z-cz);box(0.2,4,0.2,p,x+cx,2+y0,z+cz);const b=new THREE.Mesh(new THREE.PlaneGeometry(5,1.9),new THREE.MeshLambertMaterial({map:t}));b.position.set(x,4.2+y0,z);b.rotation.y=ry;scene.add(b);const bk=new THREE.Mesh(b.geometry,p);bk.position.copy(b.position);bk.rotation.y=ry+PI;scene.add(bk);}
 sign(HW0+10,HZ1+4,'HIGHWAY START','#2563eb');sign(-400,HZ1+4,'RAMP 500 m');sign(-200,HZ1+4,'RAMP 300 m');sign(-100,HZ1+4,'RAMP 200 m');sign(0,HZ1+4,'RAMP 100 m');sign(70,HZ1+4,'JUMP!','#e03131');
 // landing field
 road(RX1,-110,420,-50,'dirt');blocked.push([RX1,-114,424,-46]);
@@ -312,6 +312,14 @@ road(-385,80,LX+39,90,'r2');road(15,90,25,644,'r2');road(210,30,644,40,'r2');roa
 road(-656,644,656,656,'r2');road(-656,-656,656,-644,'r2');road(-656,-644,-644,644,'r2');road(644,-644,656,644,'r2');
 road(25,240,40,250,'r2');road(-611,80,-385,90,'r2');road(-611,90,-601,198,'r2');road(345,-110,355,30,'r2');
 road(280,150,500,160,'r2');road(280,440,500,450,'r2');road(280,160,290,440,'r2');road(490,160,500,440,'r2');road(385,40,395,440,'r2');road(290,295,385,305,'r2');road(395,295,490,305,'r2');
+// more highways: Lake Highway (z -170), City Highway (x 568) and Forest Highway (z 508, x -228), with slip roads to the places they pass
+road(-644,-178,644,-162,'hw',12);road(560,-162,576,644,'hw',12);road(-236,500,560,516,'hw',12);road(-236,90,-220,500,'hw',12);
+road(15,-162,25,HZ0,'r2');road(-170,-220,-160,-178,'r2');road(-30,-220,-20,-178,'r2');road(500,295,560,305,'r2');road(500,440,560,450,'r2');
+[[-305,-178,-295,-162],[345,-178,355,-162],[560,-178,576,-162],[560,500,576,516],[-236,500,-220,516],[15,500,25,516],[560,30,576,40]].forEach(r=>road(...r,'pad'));
+{const G='#1f7a3a',E=-PI/2,W=PI/2,So=PI,No=0;
+  sign(-336,-159,'LAKESIDE \u2190','#1f7a3a',E);sign(-262,-181,'VOLCANO \u2192',G,W);sign(-500,-159,'LAKE HWY','#2563eb',E);sign(310,-159,'PIER \u2190',G,E);sign(390,-181,'PIER \u2192',G,W);sign(-10,-159,'TOWER \u2192',G,E);sign(520,-159,'CITY \u2192',G,E);sign(540,-181,'LAKE HWY','#2563eb',W);sign(-140,-181,'LAKESIDE \u2192',G,W);sign(60,-181,'TOWER \u2190',G,W);
+  sign(557,262,'CITY \u2192',G,So);sign(579,340,'CITY \u2190',G,No);sign(557,-130,'CITY HWY','#2563eb',So);sign(557,470,'FOREST \u2192',G,So);sign(579,-120,'VOLCANO \u2190',G,No);
+  sign(540,497,'FOREST HWY','#2563eb',W);sign(-20,519,'CATS \u2190',G,E);sign(50,497,'CATS \u2192',G,W);sign(-239,130,'FOREST HWY','#2563eb',So);sign(-217,130,'CRASH LOT \u2192',G,No);sign(-200,519,'CITY HWY','#2563eb',E);}
 roads.forEach(r=>blocked.push([r.x0-2.5,r.z0-2.5,r.x1+2.5,r.z1+2.5]));
 blocked.push([TW.x0-6,TW.z0-6,TW.x1+6,TW.z1+6]);
 // ---------- the tower ----------
@@ -990,7 +998,7 @@ function buildRG(){const N=[],E=[],node=(x,z)=>{for(let i=0;i<N.length;i++)if(Ma
     for(let k=1;k<r.ts.length;k++){const a=r.ts[k-1][1],b=r.ts[k][1];if(a===b)continue;const ed={a,b,len:Math.hypot(N[a].x-N[b].x,N[a].z-N[b].z),o};E.push(ed);N[a].adj.push([b,ed]);N[b].adj.push([a,ed]);}});
   return{N,E};}
 function nearEdge(x,z){let best=null;for(const e of RG.E){const A=RG.N[e.a],B=RG.N[e.b],dx=B.x-A.x,dz=B.z-A.z,L2=dx*dx+dz*dz||1,t=clamp(((x-A.x)*dx+(z-A.z)*dz)/L2,0,1),px=A.x+dx*t,pz=A.z+dz*t,d=Math.hypot(x-px,z-pz);if(!best||d<best.d)best={e,t,px,pz,d};}return best;}
-const roadLim=(x,z)=>(z>HZ0-1&&z<HZ1+1&&x<RX0)||(z>BR.z0-1&&z<BR.z1+1&&x<BR.xa)?30:(Math.abs(x)>640||Math.abs(z)>640)?25:(x>NB.x0-6&&x<NB.x1+6&&z>NB.z0-6&&z<NB.z1+6)?12:15;
+const roadLim=(x,z)=>(z>HZ0-1&&z<HZ1+1&&x<RX0)||(z>-179&&z<-161)||(x>559&&x<577&&z>-179)||(z>499&&z<517&&x>-237&&x<577)||(x>-237&&x<-219&&z>90&&z<517)||(z>BR.z0-1&&z<BR.z1+1&&x<BR.xa)?30:(Math.abs(x)>640||Math.abs(z)>640)?25:(x>NB.x0-6&&x<NB.x1+6&&z>NB.z0-6&&z<NB.z1+6)?12:15;
 // plan a path from the car to a place: shortest way through the graph, kept in the right-hand lane, corners rounded
 function sdPlan(dest){if(!RG)RG=buildRG();const{N}=RG,st=nearEdge(S.x,S.z),en=nearEdge(dest.x,dest.z);if(!st||st.d>16||!en)return null;
   const f=fwd(S.th),n=N.length,dist=new Array(n).fill(1e9),prev=new Array(n).fill(-1),done=new Array(n).fill(false);
@@ -1100,7 +1108,7 @@ buildCar();
 
 // ---------- car state ----------
 const S={x:0,y:0,z:0,th:0,vx:0,vz:0,w:0,vy:0,ground:true,steer:0,dmg:{f:0,r:0,l:0,ri:0},ext:{...EXT0},cracked:false,pitch:0,roll:0,accF:0,accL:0,slip:0,totaled:false,top:0,best:0,air:null,gas:1,hov:false,flipT:0,puff:0,fire:0,charT:0,wet:false,float:0,sunk:false};const want={jump:0,flip:0};
-const SPAWNS={smash:{x:LX+25,z:LZ,th:-PI/2},twr:{x:-62,z:-56,th:0},hwy:{x:HW0+6,z:-78,th:PI/2},lot:{x:LX-30,z:LZ-44,th:PI/2},forest:{x:-380,z:95,th:0},pond:{x:350,z:-150,th:PI},volcano:{x:-310,z:-395,th:-PI/2},bridge:{x:-285,z:-362,th:PI/2},homes:{x:-282,z:-452.5,th:PI/2},cats:{x:29,z:245,th:PI/2},city:{x:390,z:60,th:0},cliff:{x:-606,z:182,th:0}};let spawnAt='hwy';
+const SPAWNS={smash:{x:LX+25,z:LZ,th:-PI/2},twr:{x:-62,z:-56,th:0},hwy:{x:HW0+6,z:-78,th:PI/2},lot:{x:LX-30,z:LZ-44,th:PI/2},forest:{x:-380,z:95,th:0},pond:{x:350,z:-150,th:PI},volcano:{x:-310,z:-395,th:-PI/2},hw2:{x:-420,z:-168,th:PI/2},hw3:{x:566,z:-60,th:0},hw4:{x:420,z:506,th:-PI/2},bridge:{x:-285,z:-362,th:PI/2},homes:{x:-282,z:-452.5,th:PI/2},cats:{x:29,z:245,th:PI/2},city:{x:390,z:60,th:0},cliff:{x:-606,z:182,th:0}};let spawnAt='hwy';
 function spawn(){const s=SPAWNS[spawnAt];Object.assign(S,{x:s.x,z:s.z,th:s.th,y:0,vx:0,vz:0,w:0,vy:0,ground:true,steer:0,air:null,gas:1,hov:false,flipT:0,fire:0,wet:false,scrOff:0,float:0,sunk:false,lava:false,tor:null,torCam:0,pud:false});charAmt=0;camPos.set(s.x-8*Math.sin(s.th),3,s.z-8*Math.cos(s.th));}
 function repair(msg=true){frostClear();apOff(false);TK.t=TK.thx=0;spawn();S.dmg={f:0,r:0,l:0,ri:0};S.ext={...EXT0};S.cracked=false;S.totaled=false;
   deform.forEach(d=>{d.m.geometry.attributes.position.array.set(d.orig);refresh(d);});
@@ -1284,7 +1292,10 @@ function routeAt(R,s){s=((s%R.L)+R.L)%R.L;let lo=0,hi=R.pts.length-1;while(lo<hi
 // a lane loop 'off' metres to the right of a loop of corner points
 function mkLane(cs,off,r,v){const N=cs.length,rt=(a,b)=>{const dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz);return[-dz/L,dx/L];};
   return mkRoute(cs.map((V,i)=>{const a=rt(cs[(i+N-1)%N],V),b=rt(V,cs[(i+1)%N]);return[V[0]+off*(a[0]+b[0]),V[1]+off*(a[1]+b[1])];}),r,v);}
-const ROUTES=[mkRoute([[-455,-73.5],[30,-73.5],[30,-82.5],[-455,-82.5]],4.5,23),
+// out along a path and back on the other side, 'o' metres right of the middle
+function hwRoute(P,o,v){const rt=(a,b)=>{const dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz);return[-dz/L,dx/L];},side=Q=>Q.map((p,i)=>{const a=i?rt(Q[i-1],p):null,b=i<Q.length-1?rt(p,Q[i+1]):null,n=a&&b?[a[0]+b[0],a[1]+b[1]]:a||b;return[p[0]+n[0]*o,p[1]+n[1]*o];});return mkRoute([...side(P),...side(P.slice().reverse())],16,v);}
+const HWP=[[-228,98],[-228,508],[568,508],[568,-170],[-634,-170]];
+const ROUTES=[mkRoute([[-636,-73.5],[30,-73.5],[30,-82.5],[-636,-82.5]],4.5,25),
   mkRoute([[-653,653],[653,653],[653,-653],[-653,-653]],26,27),mkRoute([[-647,-647],[647,-647],[647,647],[-647,647]],20,27),
   ...(()=>{const L=[];
     // city: the outer loop both ways and a loop round each of the four blocks both ways
@@ -1293,7 +1304,7 @@ const ROUTES=[mkRoute([[-455,-73.5],[30,-73.5],[30,-82.5],[-455,-82.5]],4.5,23),
   // over the lake bridge and back (turning round on the ring road and the west road)
   Object.assign(mkRoute([[-299,-376],[650,-376],[650,-384],[-299,-384]],4,22),{el:true}),
   // two loops round the Lakeside streets, both ways
-  ...[[[-235,-455],[-25,-455],[-25,-530],[-235,-530]],[[-235,-225],[-25,-225],[-25,-300],[-235,-300]]].flatMap(cs=>[mkLane(cs,2.5,6,11),mkLane(cs.slice().reverse(),2.5,6,11)])];
+  ...[[[-235,-455],[-25,-455],[-25,-530],[-235,-530]],[[-235,-225],[-25,-225],[-25,-300],[-235,-300]]].flatMap(cs=>[mkLane(cs,2.5,6,11),mkLane(cs.slice().reverse(),2.5,6,11)]),hwRoute(HWP,2,31),hwRoute(HWP,6,26)],HWN=[0,ROUTES.length-2,ROUTES.length-1];
 const NPC_COL=[0xeeeeea,0x1c1d20,0x9ea3aa,0x5b6068,0x22355e,0x9c1b1f,0x6fa8d6,0xcdbb94,0x2f5d3a,0xd8d8d2];
 const nWheelG=new THREE.CylinderGeometry(1,1,0.23,18),nRimG=new THREE.CylinderGeometry(0.7,0.7,0.24,12),nHeadG=new THREE.BoxGeometry(0.42,0.06,0.2),nTailG=new THREE.BoxGeometry(0.42,0.1,0.12);
 const npcs=[];let npcsOn=true;
@@ -1306,8 +1317,8 @@ function makeNpc(ri,s0,ti,hex){const G=npcGeo[ti],sp=CARS[ti],grp=new THREE.Grou
   [1,-1].forEach(sd=>{const h=new THREE.Mesh(nHeadG,ledM);h.position.set(sd*G.hw*0.65,G.hy,G.hz);h.rotation.set(0.25,sd*0.4,0);grp.add(h);const t=new THREE.Mesh(nTailG,tailM);t.position.set(sd*G.hw*0.65,G.ty,G.tz);t.rotation.y=-sd*0.45;grp.add(t);});
   scene.add(grp);
   const n={grp,pm,col,meshes,G,ti,ri,s0,s:s0,v:ROUTES[ri].v,vT:ROUTES[ri].v,x:0,z:0,y:0,th:0,vx:0,vz:0,w:0,mode:'drive',M:sp.M,I:sp.M*(4*G.CL*G.CL+4*sp.hw*sp.hw)/12*0.9,hw:sp.hw,hd:G.CL,fire:0,wt:0,wh,scan:0,blockT:0,stuck:0,ign:0,replyT:0,roll:0,pitch:0,cloned:false,horn:sp.horn};
-  placeNpc(n);npcs.push(n);}
-[[0,4],[1,3],[2,3],[3,4],[4,4],[5,2],[6,2],[7,2],[8,2],[9,2],[10,2],[11,2],[12,2],[13,3],[14,1],[15,1],[16,1],[17,1]].forEach(([ri,k])=>{for(let i=0;i<k;i++){const r=srnd();makeNpc(ri,ROUTES[ri].L*(i+0.15+srnd()*0.5)/k,r<0.42?1:r<0.78?0:r<0.9?3:2,NPC_COL[Math.floor(srnd()*NPC_COL.length)]);}});
+  n.hw2=HWN.includes(ri);n.vf=n.hw2?0.7+Math.random()*0.4:1;placeNpc(n);npcs.push(n);}
+[[0,8],[18,16],[19,16],[1,3],[2,3],[3,4],[4,4],[5,2],[6,2],[7,2],[8,2],[9,2],[10,2],[11,2],[12,2],[13,3],[14,1],[15,1],[16,1],[17,1]].forEach(([ri,k])=>{for(let i=0;i<k;i++){const r=srnd();makeNpc(ri,ROUTES[ri].L*(i+0.15+srnd()*0.5)/k,r<0.42?1:r<0.78?0:r<0.9?3:2,NPC_COL[Math.floor(srnd()*NPC_COL.length)]);}});
 // lanes share roads: nudge cars apart so none start on top of another
 for(const n of npcs){for(let k=0;k<12;k++){if(!npcs.some(o=>o!==n&&Math.hypot(o.x-n.x,o.z-n.z)<12))break;n.s=(n.s+15)%ROUTES[n.ri].L;placeNpc(n);}n.s0=n.s;}
 const npcBox=n=>obb(n.x,n.z,n.hw,n.hd,n.th);
@@ -1327,11 +1338,45 @@ function resetNpc(n){if(n.cloned){n.meshes.forEach((m,i)=>{m.geometry.dispose();
   n.pm.color.copy(n.col);placeNpc(n);n.grp.visible=npcsOn;}
 function resetNpcs(){npcs.forEach(resetNpc);}
 function toggleTraffic(){npcsOn=!npcsOn;resetNpcs();toast(npcsOn?'Traffic on':'Traffic off');}
+// ---------- highway traffic: the same cars are reused, so the highway near you is always busy ----------
+const HWS=HWN.map(ri=>{const R=ROUTES[ri],L=[];for(let s=0;s<R.L;s+=12){const p=routeAt(R,s);L.push([p[0],p[1],s,ri]);}return L;}).flat(),HWT={t:0,x:1e9,z:0,near:0};
+function hwStream(dt){HWT.t-=dt;HWT.near-=dt;if(HWT.t>0||!npcsOn||!running)return;HWT.t=0.2;
+  if(Math.hypot(S.x-HWT.x,S.z-HWT.z)>70)HWT.near=0.7;HWT.x=S.x;HWT.z=S.z;
+  const v=Math.hypot(S.vx,S.vz),al=(x,z)=>((x-S.x)*S.vx+(z-S.z)*S.vz)/(v||1);let nr=0,nd=1e9;for(const p of HWS){const d=Math.hypot(p[0]-S.x,p[1]-S.z);if(d<nd){nd=d;nr=p[3];}}const one=nr===HWN[0];
+  const lo=HWT.near>0?95:240,free=npcs.filter(n=>n.hw2&&n.mode!=='mad'&&(()=>{const d=Math.hypot(n.x-S.x,n.z-S.z);return d>430||d>240&&(n.ri===HWN[0])!==one||v>14&&d>130&&al(n.x,n.z)<-120||n.mode==='wreck'&&n.wt>25&&d>170;})());if(!free.length)return;
+  const spots=HWS.filter(p=>{const d=Math.hypot(p[0]-S.x,p[1]-S.z);return d>lo&&d<415&&((p[3]===HWN[0])===one);});if(!spots.length)return;
+  for(let i=0;i<Math.min(free.length,HWT.near>0?12:3);i++){let best=null,bs=-1e9;
+    for(let k=0;k<8;k++){const p=spots[(Math.random()*spots.length)|0];if(npcs.some(o=>Math.abs(o.x-p[0])<22&&Math.abs(o.z-p[1])<22&&Math.hypot(o.x-p[0],o.z-p[1])<(p[3]===HWN[0]?20:o.hw2&&Math.hypot(o.x-p[0],o.z-p[1])>3.5&&Math.random()<0.5?0:16)))continue;
+      const sc=Math.random()+(v>12?al(p[0],p[1])/150:0);if(sc>bs){bs=sc;best=p;}}
+    if(!best)continue;const n=free[i];n.ri=best[3];n.s0=best[2];resetNpc(n);n.v=n.vT=ROUTES[n.ri].v*(n.vf||1)*wxNpcK();placeNpc(n);}}
+// ---------- bad drivers: every few minutes an ordinary looking car decides to ram you ----------
+const BAD={t:rnd(120,240),n:null,hits:0};
+function badPick(){const v=Math.hypot(S.vx,S.vz);let best=null,bs=-1e9;
+  for(const n of npcs){if(n.mode!=='drive'||n.hole||ROUTES[n.ri].el||Math.abs(n.y-S.y)>1)continue;const dx=n.x-S.x,dz=n.z-S.z,d=Math.hypot(dx,dz);if(d<35||d>260)continue;
+    const al=v>8?(dx*S.vx+dz*S.vz)/v/d:0,sc=(v>8?al*2:0)-Math.abs(d-110)/110+Math.random()*0.6;if(sc>bs){bs=sc;best=n;}}return best;}
+function badTick(dt){if(!running||!npcsOn)return;if(BAD.n){if(BAD.n.mode!=='mad'){BAD.n=null;}return;}
+  BAD.t-=dt;if(BAD.t>0)return;if(S.wet||S.lava||S.tor||S.totaled||!S.ground||S.y>1.5){BAD.t=4;return;}
+  const n=badPick();if(!n){BAD.t=4;return;}n.mode='mad';n.mt=0;n.warn=false;n.flee=false;BAD.n=n;BAD.t=8;} // tries again soon if this one misses
+function madStep(n,dt){n.mt+=dt;const dx=S.x-n.x,dz=S.z-n.z,d=Math.hypot(dx,dz)||1,sv=Math.hypot(S.vx,S.vz);
+  if(n.mt>45||S.wet||S.lava||S.totaled||S.y>4)n.flee=true;if(d>390||(n.flee&&d>170)||!running){resetNpc(n);return;}
+  let ax=dx,az=dz;if(n.flee){ax=-dx;az=-dz;}else{const cl=Math.max(12,n.v-((S.vx*dx+S.vz*dz)/d)),t=Math.min(2.6,d/cl);ax+=S.vx*t*0.95;az+=S.vz*t*0.95;}
+  n.stk=n.v<5&&d>12&&n.mt>2?(n.stk||0)+dt:0;if(n.stk>2.5&&d>60){n.stk=0;resetNpc(n);BAD.t=1;return;}
+  const f=fwd(n.th);let side=0; // weave round the innocent cars
+  for(const o of npcs){if(o===n)continue;const ox=o.x-n.x,oz=o.z-n.z;if(Math.abs(ox)>34||Math.abs(oz)>34)continue;const al=ox*f[0]+oz*f[1],la=ox*f[1]-oz*f[0];if(al>0&&al<12+n.v*0.7&&al<d-3&&Math.abs(la)<3.1)side+=(la>0?-1:1)*(1-al/40)*0.4;}
+  const e0=Math.atan2(ax,az)-n.th,err=Math.atan2(Math.sin(e0),Math.cos(e0)),mx=Math.min(1.7,15/Math.max(5,n.v));if(d<20&&Math.abs(err)>0.7)n.away=true;else if(d>34)n.away=false;n.th+=n.away?0:clamp(err*3.2+side*2.4,-mx,mx)*dt;
+  const vT=n.away?16:Math.abs(err)>1?11:clamp(sv+15,20,54);n.v+=clamp(vT-n.v,-11*dt,8.5*dt);const g=fwd(n.th);n.vx=g[0]*n.v;n.vz=g[1]*n.v;n.x+=n.vx*dt;n.z+=n.vz*dt;n.y=groundAt(n.x,n.z,n.y+0.4);n.roll=lerp(n.roll,clamp(err*0.05,-0.05,0.05),0.05);
+  if(!n.warn&&d<48&&!n.flee){n.warn=true;npcHonk(n);drvSay('Look out!');}
+  if(n.y<WL-0.2){wreckNpc(n);return;}
+  for(const o of nearStatics(n.x,n.z,4)){if(n.y>=o.h-0.1)continue;const r=sat(npcBox(n),obb(o.x,o.z,o.hw,o.hd,o.r));if(!r)continue;const vn=-(n.vx*r.n[0]+n.vz*r.n[1]);n.x+=r.n[0]*r.d;n.z+=r.n[1]*r.d;if(vn>5&&o.tree){treeFall(o.tree,-r.n[0],-r.n[1],vn,false);n.v*=0.8;}else if(vn>4&&o.toy){toyHit(o.toy,r.cx,n.y+0.7,r.cz,-r.n[0],-r.n[1],vn);n.v*=0.75;}
+    else if(vn>17&&o.h>1.3){npcDent(n,r.cx,r.cz,-r.n[0],-r.n[1],vn);wreckNpc(n);if(d<90)crashSound(vn*clamp(1-d/90,0,1));return;}else if(vn>3){npcDent(n,r.cx,r.cz,-r.n[0],-r.n[1],vn*0.7);n.v*=0.7;}else if(vn>0)n.v*=0.97;}}
+function madHit(n,s){if(s>4.5){BAD.hits++;BAD.t=rnd(300,600);}else{BAD.t=rnd(300,600);if(n.told)return;n.told=true;}
+  setTimeout(()=>{n.told=false;toast('😈 That driver hit you on purpose!');drvSay('On purpose?!');},900);}
 // player car against an NPC car
 function carVsNpc(n){if(S.y>n.y+1.3||S.y+1.3<n.y)return;const r=sat(carBox(),npcBox(n));if(!r)return;
   const dyn=n.mode==='wreck',k=dyn?n.M/(M+n.M):1;S.x+=r.n[0]*r.d*k;S.z+=r.n[1]*r.d*k;if(dyn){n.x-=r.n[0]*r.d*(1-k);n.z-=r.n[1]*r.d*(1-k);}
   const rx=r.cx-S.x,rz=r.cz-S.z,qx=r.cx-n.x,qz=r.cz-n.z;
   const vn=(S.vx+S.w*rz-(n.vx+n.w*qz))*r.n[0]+(S.vz-S.w*rx-(n.vz-n.w*qx))*r.n[1];if(vn>=0)return;const s=-vn;
+  if(n.mode==='mad'&&s>2)madHit(n,s);
   if(!dyn&&s>4.5)wreckNpc(n);
   const dy=n.mode==='wreck',rn=rz*r.n[0]-rx*r.n[1],qn=qz*r.n[0]-qx*r.n[1],inv=1/M+rn*rn/I+(dy?1/n.M+qn*qn/n.I:0),j=-1.12*vn/inv;
   applyImpulse(rx,rz,r.n[0]*j,r.n[1]*j);
@@ -1342,23 +1387,23 @@ function carVsNpc(n){if(S.y>n.y+1.3||S.y+1.3<n.y)return;const r=sat(carBox(),npc
 function npcPair(a,b){if(Math.abs(a.y-b.y)>1.2)return;const r=sat(npcBox(a),npcBox(b));if(!r)return;
   let ia=a.mode==='drive'?0:1/a.M,ib=b.mode==='drive'?0:1/b.M;const tot=ia+ib||1;a.x+=r.n[0]*r.d*ia/tot;a.z+=r.n[1]*r.d*ia/tot;b.x-=r.n[0]*r.d*ib/tot;b.z-=r.n[1]*r.d*ib/tot;
   const qa=[r.cx-a.x,r.cz-a.z],qb=[r.cx-b.x,r.cz-b.z],vn=(a.vx+a.w*qa[1]-(b.vx+b.w*qb[1]))*r.n[0]+(a.vz-a.w*qa[0]-(b.vz-b.w*qb[0]))*r.n[1];if(vn>=0)return;const s=-vn;
-  if(s>4.5){wreckNpc(a);wreckNpc(b);}
+  if(s>4.5){for(const q of[a,b])if(q.mode==='mad')q.v*=0.8;else wreckNpc(q);}
   ia=a.mode==='drive'?0:1/a.M;ib=b.mode==='drive'?0:1/b.M;const ra=qa[1]*r.n[0]-qa[0]*r.n[1],rb=qb[1]*r.n[0]-qb[0]*r.n[1],inv=ia+ib+(ia?ra*ra/a.I:0)+(ib?rb*rb/b.I:0);if(!inv)return;
   const j=-1.15*vn/inv;if(ia){a.vx+=r.n[0]*j*ia;a.vz+=r.n[1]*j*ia;a.w+=ra*j/a.I;}if(ib){b.vx-=r.n[0]*j*ib;b.vz-=r.n[1]*j*ib;b.w-=rb*j/b.I;}
   if(s>3){npcDent(a,r.cx,r.cz,r.n[0],r.n[1],s);npcDent(b,r.cx,r.cz,-r.n[0],-r.n[1],s);const d=Math.hypot(r.cx-S.x,r.cz-S.z);if(d<80)crashSound(s*clamp(1-d/80,0,1));}
   if(s>=16){igniteNpc(a);igniteNpc(b);}}
-function npcStep(dt){if(!npcsOn)return;
+function npcStep(dt){if(!npcsOn)return;hwStream(dt);badTick(dt);
   for(const n of npcs){
     if(n.mode==='drive'){const R=ROUTES[n.ri];
       if(--n.scan<=0){n.scan=6;
         const a=routeAt(R,n.s),b=routeAt(R,n.s+4),c=routeAt(R,n.s+22),d=routeAt(R,n.s+26),h1=Math.atan2(b[0]-a[0],b[1]-a[1]),h2=Math.atan2(d[0]-c[0],d[1]-c[1]);
-        let dh=Math.abs(Math.atan2(Math.sin(h2-h1),Math.cos(h2-h1))),vT=R.v*wxNpcK()*(dh>0.15?Math.max(0.25,1-dh*0.55):1);
+        let dh=Math.abs(Math.atan2(Math.sin(h2-h1),Math.cos(h2-h1))),vT=R.v*(n.vf||1)*wxNpcK()*(dh>0.15?Math.max(0.25,1-dh*0.55):1);
         const f=fwd(n.th);let gap=1e9,pl=false;
-        const look=(x,z,isP,mx)=>{const dx=x-n.x,dz=z-n.z,al=dx*f[0]+dz*f[1];if(al<=0||al>mx)return;if(Math.abs(dx*f[1]-dz*f[0])>2.6)return;if(al<gap){gap=al;pl=isP;}};
-        if(running&&!S.tor)look(S.x,S.z,true,34);for(const c of CYC)if(c.state==='ride'&&Math.abs(c.x-n.x)<36&&Math.abs(c.z-n.z)<36)look(c.x,c.z,false,34);
-        for(const o of npcs){if(o===n||Math.abs(o.x-n.x)>36||Math.abs(o.z-n.z)>36)continue;if(o.mode==='wreck'){look(o.x,o.z,false,34);continue;}
-          const dp=Math.sin(o.th)*f[0]+Math.cos(o.th)*f[1];if(dp>0.5)look(o.x,o.z,false,34);else if(n.ign<=0)look(o.x,o.z,false,9);}
-        if(gap<1e9)vT=Math.min(vT,Math.max(0,(gap-7.5)*0.8));
+        let hv=1e9;const far=n.hw2?95:0;const look=(x,z,isP,mx,ov=0)=>{const dx=x-n.x,dz=z-n.z,al=dx*f[0]+dz*f[1];if(al<=0||al>(far||mx))return;if(far){if(Math.abs(dx*f[1]-dz*f[0])>2.3)return;hv=Math.min(hv,al<7.5?0:Math.sqrt(Math.max(0,ov)**2+11*(al-7.5)));if(al<gap){gap=al;pl=isP;}return;}if(Math.abs(dx*f[1]-dz*f[0])>2.6)return;if(al<gap){gap=al;pl=isP;}};
+        const rg=far||36;if(running&&!S.tor)look(S.x,S.z,true,34,S.vx*f[0]+S.vz*f[1]);for(const c of CYC)if(c.state==='ride'&&Math.abs(c.x-n.x)<36&&Math.abs(c.z-n.z)<36)look(c.x,c.z,false,34);
+        for(const o of npcs){if(o===n||Math.abs(o.x-n.x)>rg||Math.abs(o.z-n.z)>rg)continue;if(o.mode==='wreck'){look(o.x,o.z,false,34);continue;}
+          const dp=Math.sin(o.th)*f[0]+Math.cos(o.th)*f[1];if(dp>0.5)look(o.x,o.z,false,34,o.v);else if(n.ign<=0&&!far)look(o.x,o.z,false,9);}
+        if(far)vT=Math.min(vT,hv);else if(gap<1e9)vT=Math.min(vT,Math.max(0,(gap-7.5)*0.8));
         // traffic lights: stop at the line on red, and on yellow unless too close to stop
         let red=false;const ls=lightState(Math.abs(f[1])>Math.abs(f[0]));
         if(ls)for(const J of XING){const dx=J[0]-n.x,dz=J[1]-n.z,al=dx*f[0]+dz*f[1];if(al<10||al>44||Math.abs(dx*f[1]-dz*f[0])>7)continue;if(ls===1&&al<17)continue;vT=Math.min(vT,Math.max(0,(al-10.5)*0.8));red=true;}
@@ -1366,6 +1411,7 @@ function npcStep(dt){if(!npcsOn)return;
         if(n.v<0.3&&!pl&&!red&&vT<0.3){n.stuck+=6*dt;if(n.stuck>5){n.stuck=0;n.ign=2.5;}}else n.stuck=0;
         if(pl&&gap<15&&n.v<1){n.blockT+=6*dt;if(n.blockT>1.4){n.blockT=-4;npcHonk(n);}}else if(n.blockT>0)n.blockT=0;}
       n.v=Math.max(0,n.v+clamp(n.vT-n.v,-9*dt,3*dt));n.s=(n.s+n.v*dt)%R.L;placeNpc(n);}
+    else if(n.mode==='mad')madStep(n,dt);
     else{n.wt+=dt;const f=fwd(n.th),l=lat(n.th);let vf=n.vx*f[0]+n.vz*f[1],vl=n.vx*l[0]+n.vz*l[1];const fr=n.y<WL-0.2?3:1;
       vf-=Math.sign(vf)*Math.min(Math.abs(vf),2.5*dt*fr);vl-=Math.sign(vl)*Math.min(Math.abs(vl),8*dt*fr);
       n.vx=f[0]*vf+l[0]*vl;n.vz=f[1]*vf+l[1]*vl;n.w*=Math.exp(-2.5*dt);n.x+=n.vx*dt;n.z+=n.vz*dt;n.th+=n.w*dt;n.y=groundAt(n.x,n.z,n.y+0.3);
@@ -1375,7 +1421,7 @@ function npcStep(dt){if(!npcsOn)return;
   for(let i=0;i<npcs.length;i++){const a=npcs[i];for(let j=i+1;j<npcs.length;j++){const b=npcs[j];if(a.mode==='drive'&&b.mode==='drive')continue;if(Math.abs(a.x-b.x)>7||Math.abs(a.z-b.z)>7)continue;npcPair(a,b);}}
   if(running)for(const n of npcs)if(Math.abs(n.x-S.x)<7&&Math.abs(n.z-S.z)<7)carVsNpc(n);}
 function npcFrame(dt){let near=0,bestD=1e9,bestN=null,nf=0;
-  for(const n of npcs){if(!npcsOn)break;const d=Math.hypot(n.x-S.x,n.z-S.z);n.grp.visible=d<420;if(!n.grp.visible)continue;
+  for(const n of npcs){if(!npcsOn)break;const d=Math.hypot(n.x-S.x,n.z-S.z);n.grp.visible=d<420;if(!n.grp.visible)continue;{const near=d<190;if(near!==n.lod){n.lod=near;n.wh.forEach(w=>w.visible=near);}}
     n.grp.position.set(n.x,n.y,n.z);n.grp.rotation.set(n.pitch,n.th,n.roll);if(n.mode==='drive'&&running)n.wh.forEach(w=>w.rotation.x+=n.v*dt/n.G.WR);
     if(n.mode==='wreck'&&running&&n.wt>45&&d>90){const p=routeAt(ROUTES[n.ri],n.s0);if(Math.hypot(p[0]-S.x,p[1]-S.z)>90){resetNpc(n);continue;}}
     if(n.fire>0&&running){n.fire+=dt;if(n.y<WL-0.3){n.fire=0;continue;}
@@ -1869,7 +1915,7 @@ let camMode=0;const camNames=['Chase cam','Hood cam','Sky cam','Driver cam'];
 function setCam(m){camMode=m;toast(camNames[m]);}
 function cycleCam(){setCam((camMode+1)%4);}
 function toggleMute(){muted=!muted;if(master)master.gain.value=muted?0:0.5;{const b=$('bMute');b.textContent=muted?'🔇':'🔊';b.setAttribute('aria-label',muted?'Sound off (M)':'Sound on (M)');}}
-const PLACES={hwy:'Highway start: floor it!',twr:'Tower: park on the yellow lift',lot:'Smash Alley is straight ahead: break all 12 things!',forest:'Forest trails: hills, bumps and low grip',cliff:'The cliff: climb it, then drive off the end!',pond:'Lake: drive off the end of the pier',bridge:'Jump lane: floor it! Or move left onto the bridge (no guard rails)',homes:'Lakeside: houses and quiet streets',volcano:'Volcano: drive up the spiral road to the crater · don\'t fall in!',cats:'Cat garden: the cats are quick, go slow',city:'City: watch out for traffic'};
+const PLACES={hw2:'Lake Highway: volcano, Lakeside, pier and City Highway',hw3:'City Highway: straight on to the city',hw4:'Forest Highway: cats, forest and crash lot',hwy:'Highway start: floor it!',twr:'Tower: park on the yellow lift',lot:'Smash Alley is straight ahead: break all 12 things!',forest:'Forest trails: hills, bumps and low grip',cliff:'The cliff: climb it, then drive off the end!',pond:'Lake: drive off the end of the pier',bridge:'Jump lane: floor it! Or move left onto the bridge (no guard rails)',homes:'Lakeside: houses and quiet streets',volcano:'Volcano: drive up the spiral road to the crater · don\'t fall in!',cats:'Cat garden: the cats are quick, go slow',city:'City: watch out for traffic'};
 function goTo(w){spawnAt=w==='lot'?'smash':w;if(w==='lot')toyReset(T=>Math.abs(T.x-LX)<135&&Math.abs(T.z-LZ)<60);repair(false);toast(PLACES[w]);}
 $('bRepair').onclick=()=>repair();$('bCam').onclick=cycleCam;$('bProps').onclick=()=>{resetProps();resetNpcs();resetCyc();resetDestruct();toast('World reset: houses, trees, roads, props and traffic');};$('bMute').onclick=e=>{toggleMute();e.currentTarget.blur();};
 $('goSel').onchange=e=>{const v=e.target.value;e.target.value='';e.target.blur();if(v)goTo(v);};
