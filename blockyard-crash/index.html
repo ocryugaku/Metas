@@ -1063,13 +1063,14 @@ function screen(w,h,cw,ch,x,y,z,M,draw){const cv=document.createElement('canvas'
   const g=new THREE.Group();g.position.set(x,y,z);g.rotation.order='YXZ';const E=CAM.eye,dx=E.x-x,dy=E.y-y,dz=E.z-z;g.rotation.y=Math.atan2(dx,dz);g.rotation.x=-Math.atan2(dy,Math.hypot(dx,dz));
   cbox(g,w+0.022,h+0.022,0.014,M.bez,0,0,-0.004);const p=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,toneMapped:false}));p.position.z=0.0045;g.add(p);cabin.add(g);
   const s={cv,g:cv.getContext('2d'),t,draw,p};scr.push(s);return s;}
+let cabZ2=0;var wgRdy;
 function buildCabin(){
   const hw=C.hw,zc=sh.zc,yc=sh.yc,hr=sh.hr,key=cabKey(),M=cabMats(key);scr.forEach(s=>s.t.dispose());scr=[];
   const ex=hw*0.4,ey=Math.min(hr-0.27,yc+0.3),ez=zc-1.0;CAM.eye={x:ex,y:ey,z:ez,dn:1.0};
   const hz=Math.min(CL-0.9,zc+0.35);CAM.hood={x:0,y:ysAt(hz)+0.3,z:hz,dn:0.6};
   cabin=new THREE.Group();cabin.visible=false;car.add(cabin);
   // where the windshield meets the roof
-  let z2=zc;while(z2>sh.zp&&ytAt(z2)<ysAt(z2)+(hr-ysAt(z2))*0.93)z2-=0.02;const y2=ytAt(z2)-0.04;
+  let z2=zc;while(z2>sh.zp&&ytAt(z2)<ysAt(z2)+(hr-ysAt(z2))*0.93)z2-=0.02;const y2=ytAt(z2)-0.04;cabZ2=z2;
   const dz0=zc-0.5,dw=hw*0.9,dmid=(zc+dz0)/2;
   // dashboard with a trim band across it
   cbox(cabin,dw*2,0.26,zc-dz0,M.dash,0,yc-0.1,dmid);
@@ -1367,7 +1368,7 @@ function buildCar(){
     const hub=mk(new THREE.CylinderGeometry(0.05,0.05,0.02,12),spokeM);hub.rotation.z=Math.PI/2;hub.position.x=s*0.13;spin.add(hub);
     wheels.push({pivot,spin,x,z,front,bend:0,off:false,p:pivot.position.clone()});});
   EXT0={f:CL,r:CL,l:hw,ri:hw};EXTMIN={f:CL-0.76,r:CL-0.61,l:hw-0.375,ri:hw-0.375};
-  deform.forEach(recolor);buildCabin();
+  deform.forEach(recolor);buildCabin();if(wgRdy)buildWipers(cabZ2);
 }
 function recolor(d){const a=d.m.geometry.attributes.position.array,c=d.m.geometry.attributes.color,o=d.orig,tmp=new THREE.Color();
   for(let i=0;i<c.count;i++){const e=Math.hypot(a[i*3]-o[i*3],a[i*3+1]-o[i*3+1],a[i*3+2]-o[i*3+2]),k=clamp((e-0.04)/0.22,0,1);
@@ -2090,26 +2091,66 @@ function windPush(dt){const ws=WS.windS;if(ws<6)return;const f=fwd(S.th),l=lat(S
     const af=0.0016*wf*Math.abs(wf);S.vx+=f[0]*af*dt;S.vz+=f[1]*af*dt;}
   else{const k=0.009;S.vx+=WS.wx*ws*k*dt;S.vz+=WS.wz*ws*k*dt;}}
 
-// wipers on the windscreen in the hood camera
-const wcv=$('wipers'),wc=wcv.getContext('2d'),drops=[];let wipA=0.12,wipDir=1,wipOn=false;
-function wipersFrame(dt){const ty=WS.type,on=running&&(camMode===1||camMode===3)&&WS.pr>0.15&&ty!=='clear'&&ty!=='tornado'&&!S.tor;
-  if(!on){if(wipOn){wipOn=false;wcv.style.display='none';drops.length=0;}return;}
-  if(!wipOn){wipOn=true;wcv.style.display='block';}
-  const W=innerWidth,H=innerHeight;if(wcv.width!==W||wcv.height!==H){wcv.width=W;wcv.height=H;}
-  const snow=ty==='snow',sc=Math.max(1,W/900),rate=(ty==='storm'?110:snow?30:ty==='hail'?18:60)*WS.pr;
-  let n=rate*dt;while(n>0){if(Math.random()<n&&drops.length<600)drops.push({x:Math.random()*W,y:Math.random()*H*0.95,r:(snow?rnd(2.5,6):ty==='hail'?rnd(2,4):rnd(1.5,4.5))*sc,v:0});n-=1;}
-  const per=ty==='storm'?0.7:1.05,A0=0.1,A1=2.05,prev=wipA;wipA+=wipDir*(A1-A0)/per*dt;if(wipA>A1){wipA=A1;wipDir=-1;}else if(wipA<A0){wipA=A0;wipDir=1;}
-  const L=Math.min(W*0.47,H*1.05),piv=[[W*0.25,H*1.03],[W*0.69,H*1.03]],lo=Math.min(prev,wipA)-0.03,hi=Math.max(prev,wipA)+0.03;
-  for(let i=drops.length-1;i>=0;i--){const d=drops[i];if(!snow&&d.r>3.4*sc){d.v+=dt*30;d.y+=d.v*dt;}
-    let gone=d.y>H;for(const[px,py]of piv){const dx=d.x-px,dy=py-d.y,r=Math.hypot(dx,dy),a=Math.atan2(dy,dx);if(r<L&&r>L*0.08&&a>=lo&&a<=hi){gone=true;break;}}
+// ---------- wipers and rain on the windshield ----------
+// Driver cam: real 3D blades and drops that lie on the outside of the glass. Hood cam: the same sweep drawn over the view.
+const wcv=$('wipers'),wc=wcv.getContext('2d'),drops=[];let wipA=0.06,wipDir=1,wipOn=false,wipM=0;
+const WA0=0.06,WA1=1.8,WNX=16,WNZ=10,WG={ok:false},wipMat=new THREE.MeshBasicMaterial({color:0x020203,side:THREE.DoubleSide});
+const wgCv=document.createElement('canvas');wgCv.width=1024;wgCv.height=512;const wgC=wgCv.getContext('2d'),wgT=new THREE.CanvasTexture(wgCv);wgT.generateMipmaps=false;wgT.minFilter=THREE.LinearFilter;
+const wgMat=new THREE.MeshBasicMaterial({map:wgT,transparent:true,depthWrite:false,side:THREE.DoubleSide});
+// one drop drawn once, then stamped
+const dropSp=[['rgba(205,222,238,.46)','rgba(255,255,255,.7)'],['rgba(255,255,255,.88)','rgba(255,255,255,.9)'],['rgba(235,245,255,.72)','rgba(255,255,255,.8)']].map(([a,b])=>{const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d');
+  g.fillStyle=a;g.beginPath();g.arc(16,16,15,0,7);g.fill();g.strokeStyle='rgba(40,55,70,.28)';g.lineWidth=2;g.beginPath();g.arc(16,16,14,0.3,2.8);g.stroke();g.fillStyle=b;g.beginPath();g.arc(11,10,5,0,7);g.fill();return c;});
+const wgHalf=t=>C.hw*lerp(0.85,0.6,t);
+// feel out the outside of the glass from above, so the blades follow its curve (and its dents)
+function wgSample(first){const o=new THREE.Vector3(),d=new THREE.Vector3(0,-1,0),inv=new THREE.Matrix4();car.updateMatrixWorld();inv.copy(car.matrixWorld).invert();d.transformDirection(car.matrixWorld);const rc=new THREE.Raycaster();
+  for(let j=0;j<=WNZ;j++)for(let i=0;i<=WNX;i++){const k=j*(WNX+1)+i,t=j/WNZ,z=lerp(WG.z0,WG.z1,t),x=lerp(-WG.w,WG.w,i/WNX),xc=clamp(x,-wgHalf(t),wgHalf(t));
+    rc.set(o.set(xc,sh.hr+1,z).applyMatrix4(car.matrixWorld),d);const h=rc.intersectObject(body,false)[0];let y=h?o.copy(h.point).applyMatrix4(inv).y:ytAt(z);
+    if(first)WG.y0[k]=y;else y=clamp(y,WG.y0[k]-0.3,WG.y0[k]+0.12);WG.y[k]=y;}
+  const P=WG.mesh.geometry.attributes.position;for(let j=0;j<=WNZ;j++)for(let i=0;i<=WNX;i++){const k=j*(WNX+1)+i,t=j/WNZ,x=clamp(lerp(-WG.w,WG.w,i/WNX),-wgHalf(t),wgHalf(t)),q=wgAt(-x,t*WG.B,0.008);P.setXYZ(k,q.x,q.y,q.z);WG.mesh.geometry.attributes.uv.setXY(k,(1-x/WG.w)/2,t);}
+  P.needsUpdate=WG.mesh.geometry.attributes.uv.needsUpdate=true;WG.mesh.geometry.computeBoundingSphere();WG.key=-1;}
+function wgH(u,b){const fx=clamp((1-u/WG.w)/2,0,1)*WNX,fz=clamp(b/WG.B,0,1)*WNZ,i=Math.min(WNX-1,fx|0),j=Math.min(WNZ-1,fz|0),a=fx-i,c=fz-j,k=j*(WNX+1)+i,Y=WG.y;
+  return (Y[k]*(1-a)+Y[k+1]*a)*(1-c)+(Y[k+WNX+1]*(1-a)+Y[k+WNX+2]*a)*c;}
+// u: metres to the driver's right, b: metres up the glass, off: metres above it
+function wgAt(u,b,off){const e=0.05,sz=(WG.z1-WG.z0)/WG.B,y=wgH(u,b),hu=(wgH(u+e,b)-wgH(u-e,b))/(2*e),hb=(wgH(u,Math.min(WG.B,b+e))-wgH(u,Math.max(0,b-e)))/(Math.min(WG.B,b+e)-Math.max(0,b-e)),hz=hb/sz;
+  const n=new THREE.Vector3(hu,1,-hz).normalize();return new THREE.Vector3(-u,y,WG.z0+b*sz).addScaledVector(n,off);}
+function buildWipers(z2){if(WG.grp){car.remove(WG.grp);WG.grp.traverse(o=>{if(o.isMesh)o.geometry.dispose();});}
+  const grp=WG.grp=new THREE.Group();car.add(grp);WG.z0=sh.zc-0.02;WG.z1=z2;WG.w=C.hw*0.85;WG.B=Math.hypot(WG.z0-z2,ytAt(z2)-ytAt(WG.z0));WG.y=new Float32Array((WNX+1)*(WNZ+1));WG.y0=new Float32Array((WNX+1)*(WNZ+1));
+  WG.L=[Math.min(C.hw*1.08,WG.B*0.92),Math.min(C.hw*0.72,WG.B*0.85)];WG.piv=[-C.hw*0.5,C.hw*0.17];
+  WG.mesh=new THREE.Mesh(new THREE.PlaneGeometry(1,1,WNX,WNZ),wgMat);const ix=[];for(let j=0;j<WNZ;j++)for(let i=0;i<WNX;i++){const k=j*(WNX+1)+i;ix.push(k,k+1,k+WNX+1,k+1,k+WNX+2,k+WNX+1);}WG.mesh.geometry.setIndex(ix);WG.mesh.renderOrder=2;WG.mesh.visible=false;grp.add(WG.mesh);
+  WG.bl=WG.piv.map(()=>{const n=10,g=new THREE.BufferGeometry(),id=[];g.setAttribute('position',new THREE.BufferAttribute(new Float32Array((n+3)*4*3),3));
+    const box=(s,e)=>{for(let i=s;i<e;i++)for(let q=0;q<4;q++){const a=i*4+q,b=i*4+(q+1)%4;id.push(a,b,a+4,b,b+4,a+4);}id.push(s*4,s*4+1,s*4+2,s*4,s*4+2,s*4+3,e*4,e*4+1,e*4+2,e*4,e*4+2,e*4+3);};box(0,n);box(n+1,n+2);g.setIndex(id);
+    const m=new THREE.Mesh(g,wipMat);m.frustumCulled=false;grp.add(m);return m;});
+  WG.ok=true;WG.dk=dmgSum();WG.dt=0;wgSample(true);drops.length=0;wipPose();}
+const dmgSum=()=>S.dmg.f+S.dmg.r+S.dmg.l+S.dmg.ri;
+function wipPose(){if(WG.key===wipA)return;WG.key=wipA;const c=Math.cos(wipA),s=Math.sin(wipA),n=10;
+  WG.bl.forEach((m,w)=>{const P=m.geometry.attributes.position,pu=WG.piv[w];
+    const st=(i,r,wd,o0,o1)=>{const u=pu+c*r,b=0.015+s*r;[[-1,o0],[1,o0],[1,o1],[-1,o1]].forEach(([k,o],q)=>{const v=wgAt(u-s*wd*k,b+c*wd*k,o);P.setXYZ(i*4+q,v.x,v.y,v.z);});};
+    for(let i=0;i<=n;i++)st(i,WG.L[w]*lerp(0.14,1,i/n),0.006,0.01,0.026);st(n+1,0,0.011,0.012,0.034);st(n+2,WG.L[w]*0.56,0.007,0.024,0.034);P.needsUpdate=true;});}
+function wipersFrame(dt){const ty=WS.type,wet=running&&WS.pr>0.15&&ty!=='clear'&&ty!=='tornado'&&!S.tor,dead=S.sunk||S.fire>0,mode=wet&&(camMode===1||camMode===3)?camMode:0;
+  // a new dent moves the glass: feel it out again once the crash has settled
+  {const k=dmgSum();if(k!==WG.dk){WG.dk=k;WG.dt=0.35;}else if(WG.dt>0&&(WG.dt-=dt)<=0)wgSample(false);}
+  // sweep in the rain, and finish the stroke and park when it stops
+  const per=ty==='storm'?0.62:0.95,prev=wipA;if(!dead&&(wet||wipA>WA0)){if(!wet)wipDir=-1;wipA+=wipDir*(WA1-WA0)/per*dt;if(wipA>=WA1){wipA=WA1;wipDir=-1;}else if(wipA<=WA0){wipA=WA0;wipDir=1;}}
+  if(camMode!==1)wipPose();
+  if(mode!==wipM){wipM=mode;drops.length=0;wcv.style.display=mode===1?'block':'none';WG.mesh.visible=mode===3;}
+  if(!mode)return;
+  const snow=ty==='snow',sp=ty==='hail'?2:snow?1:0,hood=mode===1,W=hood?innerWidth:1024,H=hood?innerHeight:512;
+  if(hood&&(wcv.width!==W||wcv.height!==H)){wcv.width=W;wcv.height=H;}
+  // everything below is in canvas pixels; kx, ky turn them into the wiper's own scale
+  const kx=hood?1:2*WG.w/W,ky=hood?1:WG.B/H,sc=hood?Math.max(1,W/900):1,g=hood?wc:wgC;
+  const rate=(ty==='storm'?620:snow?130:ty==='hail'?70:420)*WS.pr;let n=rate*dt;while(n>0){if(Math.random()<n&&drops.length<900)drops.push({x:Math.random()*W,y:Math.random()*H,r:(snow?rnd(3,7):rnd(1.8,3.4)+Math.random()**4*4)*sc,v:0});n-=1;}
+  const L=hood?[0,0].fill(Math.hypot(W*0.5,H)*1.02):WG.L,A=hood?1.36:1,piv=hood?[[W*0.2,H*1.04],[W*0.66,H*1.04]]:WG.piv.map(u=>[(u/WG.w+1)/2*W,H-0.015/ky]),lo=Math.min(prev,wipA)*A-0.04,hi=Math.max(prev,wipA)*A+0.04,air=Math.min(1,Math.hypot(S.vx,S.vz)/28);
+  for(let i=drops.length-1;i>=0;i--){const d=drops[i];
+    // big drops run down; at speed the wind pushes them up the glass
+    if(!snow&&d.r>3.6*sc){d.v+=dt*lerp(45,-70,air)*sc;d.y+=d.v*dt;}
+    let gone=d.y>H+9||d.y<-9;if(!gone&&!dead)for(let q=0;q<2;q++){const px=piv[q][0],py=piv[q][1],dx=(d.x-px)*kx,dy=(py-d.y)*ky,r=Math.hypot(dx,dy),a=Math.atan2(dy,dx);if(r<L[q]&&r>L[q]*0.08&&a>=lo&&a<=hi){gone=true;break;}}
     if(gone)drops.splice(i,1);}
-  wc.clearRect(0,0,W,H);
-  for(const d of drops){wc.beginPath();wc.arc(d.x,d.y,d.r,0,6.283);wc.fillStyle=snow?'rgba(255,255,255,.85)':ty==='hail'?'rgba(235,245,255,.7)':'rgba(190,210,230,.33)';wc.fill();
-    if(!snow){wc.beginPath();wc.arc(d.x-d.r*0.3,d.y-d.r*0.35,d.r*0.35,0,6.283);wc.fillStyle='rgba(255,255,255,.55)';wc.fill();}}
-  wc.lineCap='round';
-  for(const[px,py]of piv){const ex=px+Math.cos(wipA)*L,ey=py-Math.sin(wipA)*L,mx=px+Math.cos(wipA)*L*0.12,my=py-Math.sin(wipA)*L*0.12;
-    wc.strokeStyle='#1a1d22';wc.lineWidth=12*sc;wc.beginPath();wc.moveTo(px,py);wc.lineTo(ex,ey);wc.stroke();
-    wc.strokeStyle='#07080a';wc.lineWidth=6*sc;wc.beginPath();wc.moveTo(mx,my);wc.lineTo(ex,ey);wc.stroke();}}
+  g.clearRect(0,0,W,H);const ry=hood?1:kx/ky;for(const d of drops)g.drawImage(dropSp[sp],d.x-d.r,d.y-d.r*ry,d.r*2,d.r*2*ry);
+  if(!hood){wgMat.color.setScalar(clamp(DN.hemiK,0.3,1));wgT.needsUpdate=true;return;}
+  g.lineCap='round';for(const[px,py]of piv){const c=Math.cos(wipA*A)*L[0],s=Math.sin(wipA*A)*L[0];
+    for(const[a,b,w,col]of[[0,0.55,15,'#23272e'],[0.1,1,8,'#07080a']]){g.strokeStyle=col;g.lineWidth=w*sc;g.beginPath();g.moveTo(px+c*a,py-s*a);g.lineTo(px+c*b,py-s*b);g.stroke();}}}
+
+wgRdy=true;buildWipers(cabZ2);
 
 // set the weather; 'random' picks one of the five storms
 function setWeather(w,msg=true){if(w==='random'){const o=WXT.filter(x=>x!=='clear'&&x!==WS.type);w=o[Math.random()*o.length|0];}
@@ -2159,7 +2200,7 @@ function wxFrame(dt,sp){const E=ENV[WS.type],ty=WS.type;WS.t+=dt;
   if(wk>0.5&&Math.random()<0.6){const x=camera.position.x+rnd(-70,70),z=camera.position.z+rnd(-70,70);if(pondG(x,z)<WL-0.6)emit(4,x,WL+0.05,z,WS.wx*0.3,rnd(0.8,2),WS.wz*0.3,0.14,0.7,0xffffff);}
   // rain streaks
   const cx=camera.position.x,cy=camera.position.y,cz=camera.position.z;
-  rainL.visible=WS.pRain>0.01;const inCab=camMode===3;
+  rainL.visible=WS.pRain>0.01;const inCab=camMode===3||camMode===1;
   if(rainL.visible){const N=Math.floor(RAINN*WS.pRain*(ty==='storm'?1:0.6)),vy=ty==='storm'?28:22,tx=WS.wx*0.04,tz=WS.wz*0.04;
     for(let i=0;i<N;i++){const j=i*3;let x=rainD[j]+WS.wx*dt,y=rainD[j+1]-vy*dt,z=rainD[j+2]+WS.wz*dt;
       if(y<cy-10||y<-0.2){y+=30;}else if(y>cy+22)y-=30;x=wrap(x,cx,40);z=wrap(z,cz,40);rainD[j]=x;rainD[j+1]=y;rainD[j+2]=z;
