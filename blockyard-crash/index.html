@@ -136,7 +136,7 @@ body.pad #touch,body.pad #tthr,body.pad #thonk{display:none!important}
     <div id="plStart" class="chips"><button data-p="hwy">🛣️ Highway</button><button data-p="coast" class="ghost">🌊 Coast highway</button><button data-p="lot" class="ghost">💥 Crash lot</button><button data-p="bridge" class="ghost">🌉 Lakeside jump</button><button data-p="volcano" class="ghost">🌋 Volcano</button><button data-p="forest" class="ghost">🌲 Forest trail</button><button data-p="city" class="ghost">🏙️ City</button></div>
     <div class="go"><button id="goH">Start driving</button></div>
     <details><summary>Controls</summary><div class="keys"><b>W / ↑</b><span>Accelerate</span><b>S / ↓</b><span>Brake, then reverse</span><b>A D / ← →</b><span>Steer</span><b>Space</b><span>Handbrake (drift)</span><b>Q</b><span>Honk the horn</span><b>H · L · B</b><span>Go to highway · crash lot · tower (more places in the Go to menu)</span><b>R · C · T</b><span>Repair · camera · reset props and traffic</span><b>1–4 · N</b><span>Switch car</span><b>Shift · J · K · F</b><span>Roadster thrusters: boost · jump · hover (hold) · backflip</span><b>J</b><span>U9 suspension hop</span><b>I · M</b><span>Driver window · sound</span></div></details>
-    <details><summary>About this game</summary><p>A 500 × 500 block world with an ocean coast, a winding coast highway with an arch bridge over a canyon, a beach, farms and wind turbines, a highway with a bypass round the jump, a raised freeway loop with on-ramps, off-ramps and flyovers, a jump ramp, a crash lot with a Smash Alley full of things to break, a 10-storey tower with an open roof, a hilly forest with winding, branching dirt trails and a big cliff to climb and drive off, Lakeside, a suburb of houses, a long lake bridge with no guard rails and an exit to a huge jump over the water, a pier to drive off, cyclists on the forest trails, a city with traffic lights, and a garden where a family of cats lives. Ten semi-trucks haul containers round the world, and sometimes one turns too fast and tips over. Crash hard enough and cars catch fire. In the rain every street gets wet and slippery, floods build up and cars hydroplane. Pick the weather: rain, thunderstorm, snow, hail or a tornado.</p></details>
+    <details><summary>About this game</summary><p>A 500 × 500 block world with an ocean coast, a winding coast highway with an arch bridge over a canyon, a beach, farms with corn and grape vines, wind turbines, a highway with a bypass around the jump, a raised freeway loop with on-ramps, off-ramps and flyovers, a jump ramp, a crash lot with a Smash Alley full of things to break, a 10-story tower with an open roof, a hilly forest with winding, branching dirt trails and a big cliff to climb and drive off, Lakeside, a suburb of houses, a long lake bridge with no guard rails and an exit to a huge jump over the water, a pier to drive off, cyclists on the forest trails, a city with traffic lights, and a garden where a family of cats lives. Ten semi-trucks haul containers around the world, and sometimes one turns too fast and tips over. Crash hard enough and cars catch fire. In the rain every street gets wet and slippery, floods build up and cars hydroplane. Pick the weather: rain, thunderstorm, snow, hail or a tornado.</p></details>
   </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -205,7 +205,12 @@ outgoingLight=outgoingLight*(1.0-uW*(0.26+0.3*uK))+uSky*F*uW*uK*(0.45+0.55*pz);}
 {const t=tex(128,128,(g)=>{g.fillStyle='#5bb35a';g.fillRect(0,0,128,128);g.fillStyle='#65c063';g.fillRect(0,0,64,64);g.fillRect(64,64,64,64);g.strokeStyle='rgba(0,0,0,.07)';g.lineWidth=2;g.strokeRect(0,0,64,64);g.strokeRect(64,64,64,64);},1/8,1/8);
   // grass with a hole cut for the pond (shape coords are x, -z)
   const V=(x,z)=>new THREE.Vector2(x,-z),sq=(r)=>[V(-r,-r),V(r,-r),V(r,r),V(-r,r)];
-  const gs=new THREE.Shape([V(-660,-WZ),V(WX,-WZ),V(WX,WZ),V(-660,WZ)]);gs.holes.push(new THREE.Path(HOLE.map(([x,z])=>V(x,z))));const gg=new THREE.ShapeGeometry(gs);gg.rotateX(-PI/2);
+  const Q=50,hx=HOLE.map(p=>p[0]),hz=HOLE.map(p=>p[1]),lx0=Math.floor(Math.min(...hx)/Q-0.2)*Q,lx1=Math.ceil(Math.max(...hx)/Q+0.2)*Q,lz0=Math.floor(Math.min(...hz)/Q-0.2)*Q,lz1=Math.ceil(Math.max(...hz)/Q+0.2)*Q,ed=[];
+  for(let x=lx0;x<lx1;x+=Q)ed.push(V(x,lz0));for(let z=lz0;z<lz1;z+=Q)ed.push(V(lx1,z));for(let x=lx1;x>lx0;x-=Q)ed.push(V(x,lz1));for(let z=lz1;z>lz0;z-=Q)ed.push(V(lx0,z));
+  const gs=new THREE.Shape(ed);gs.holes.push(new THREE.Path(HOLE.map(([x,z])=>V(x,z))));const sg=new THREE.ShapeGeometry(gs).rotateX(-PI/2).toNonIndexed(),gp=Array.from(sg.attributes.position.array),gg=new THREE.BufferGeometry();
+  // the rest of the grass in 50 m tiles, so the roads on it never flicker away
+  for(let x=-660;x<WX;){const xe=Math.min(WX,(Math.floor(x/Q)+1)*Q);for(let z=-WZ;z<WZ;z+=Q)if(!(x>=lx0&&x<lx1&&z>=lz0&&z<lz1))gp.push(x,0,z,x,0,z+Q,xe,0,z,xe,0,z,x,0,z+Q,xe,0,z+Q);x=xe;}
+  {const n=gp.length/3,uv=new Float32Array(n*2),nm=new Float32Array(n*3);for(let i=0;i<n;i++){uv[i*2]=gp[i*3];uv[i*2+1]=-gp[i*3+2];nm[i*3+1]=1;}gg.setAttribute('position',new THREE.Float32BufferAttribute(gp,3));gg.setAttribute('normal',new THREE.BufferAttribute(nm,3));gg.setAttribute('uv',new THREE.BufferAttribute(uv,2));}
   const gm=new THREE.Mesh(gg,wetify(new THREE.MeshLambertMaterial({map:t}),0.4));gm.receiveShadow=true;scene.add(gm);
   for(const[x0,x1,z0,z1]of[[WX,3500,-3500,3500],[-858,WX,-3500,-WZ],[-858,WX,WZ,3500]]){const og=new THREE.PlaneGeometry(x1-x0,z1-z0).rotateX(-PI/2),out=new THREE.Mesh(og,mat(0x4e9a4c));out.position.set((x0+x1)/2,-0.05,(z0+z1)/2);scene.add(out);}}
 const roadTex={
@@ -216,7 +221,7 @@ const roadTex={
 const roads=[];let roadN=0;
 function road(x0,z0,x1,z1,type,period=8){
   const along=type==='pad'||type==='dirt'?null:(x1-x0>z1-z0?'x':'z'),W=along==='x'?z1-z0:x1-x0,Lg=along==='x'?x1-x0:z1-z0;
-  const g=new THREE.PlaneGeometry(along?W:x1-x0,along?Lg:z1-z0),uv=g.attributes.uv;
+  const sg=l=>Math.max(1,Math.ceil(l/60)),g=new THREE.PlaneGeometry(along?W:x1-x0,along?Lg:z1-z0,sg(along?W:x1-x0),sg(along?Lg:z1-z0)),uv=g.attributes.uv;
   for(let i=0;i<uv.count;i++){if(along)uv.setY(i,uv.getY(i)*Lg/period);else uv.setXY(i,uv.getX(i)*(x1-x0)/8,uv.getY(i)*(z1-z0)/8);}
   g.rotateX(-Math.PI/2);if(along==='x')g.rotateY(Math.PI/2);
   let ly=0;for(const r of roads)if(x0<r.x1+1&&x1>r.x0-1&&z0<r.z1+1&&z1>r.z0-1)ly=Math.max(ly,r.ly+1);roadN=Math.max(roadN,ly);
@@ -801,14 +806,52 @@ const BYC=[[45,-73.5,70],[100,-42,70],[468,-42,38],[468,-118,38],[110,-118,70],[
   // a line of buoys marks the end of the world
   const BU=[];for(let z=-990;z<1000;z+=20)BU.push([-997,WL+0.35,z,0.7,0.9,0.7,0,0,0,L(z%40?0xe03131:0xffffff)]);inst(new THREE.SphereGeometry(1,8,6),mat(0xffffff),BU);
 }
+// ---------- crops: rows of corn and grape vines you can drive through ----------
+const CROPS=[],cropM=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
+// small coloured pieces welded into one plant
+function cropGeo(list){const P=[],N=[],K=[],c=new THREE.Color();list.forEach(([g,hex,dark=1])=>{const q=g.index?g.toNonIndexed():g,p=q.attributes.position,n=q.attributes.normal;c.setHex(hex).convertSRGBToLinear();q.computeBoundingBox();const b=q.boundingBox,h=b.max.y-b.min.y||1;
+    for(let i=0;i<p.count;i++){const k=dark+(1-dark)*(p.getY(i)-b.min.y)/h;P.push(p.getX(i),p.getY(i),p.getZ(i));N.push(n.getX(i),n.getY(i),n.getZ(i));K.push(c.r*k,c.g*k,c.b*k);}});
+  const o=new THREE.BufferGeometry();o.setAttribute('position',new THREE.Float32BufferAttribute(P,3));o.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));o.setAttribute('color',new THREE.Float32BufferAttribute(K,3));return o;}
+const cropLeaf=(y,a,len,up)=>{const g=new THREE.BufferGeometry(),w=0.075,A=[[0,0,-w*0.6],[0,0,w*0.6],[len*0.5,up,-w],[len*0.5,up,w],[len,up-len*0.42,0]],v=[];for(const[i,j,k]of[[0,1,2],[1,3,2],[2,3,4]])v.push(...A[i],...A[j],...A[k]);
+  g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(v.map((_,i)=>i%3===1?1:0),3));return g.rotateY(a).translate(0,y,0);};
+const CORNG=(()=>{const L=[[new THREE.CylinderGeometry(0.022,0.04,2.3,4,1,true).translate(0,1.15,0),0x7fae3e,0.6]];
+  [[0.35,0.4,0.62,0.3],[0.7,3.4,0.75,0.36],[1.05,1.3,0.8,0.36],[1.35,4.5,0.72,0.34],[1.65,2.6,0.6,0.3],[1.9,5.6,0.48,0.26]].forEach(([y,a,l,u],i)=>L.push([cropLeaf(y,a,l,u),i%2?0x5f9a33:0x74b03e,0.75]));
+  // two ears in their husks, and the tassel on top
+  [[1.12,0.9],[1.38,3.9]].forEach(([y,a])=>{const x=Math.cos(a)*0.1,z=Math.sin(a)*0.1;L.push([new THREE.CylinderGeometry(0,0.06,0.36,4,1,true).translate(x,y+0.15,z),0xf6c62c],[new THREE.CylinderGeometry(0.07,0.035,0.17,4,1,true).translate(x,y,z),0x9cc55a]);});
+  for(let i=0;i<3;i++)L.push([new THREE.CylinderGeometry(0,0.016,0.4,3,1,true).rotateX(0.32).rotateY(i*2.1).translate(0,2.42,0),0xd9b45c]);return cropGeo(L);})();
+const vineG=(grape,hi)=>{const L=[[new THREE.CylinderGeometry(0.035,0.06,1.0,5,1,true).rotateZ(0.12).translate(0.02,0.5,0),0x6a4a30],[new THREE.BoxGeometry(0.09,1.95,0.09).translate(0,0.975,-1),0x9a7a52],[new THREE.BoxGeometry(0.025,0.025,2).translate(0,1.0,0),0x8a8d92],[new THREE.BoxGeometry(0.025,0.025,2).translate(0,1.75,0),0x8a8d92]];
+  [[0,1.42,-0.72,0.42,0x4f8a34],[0.05,1.62,-0.2,0.46,0x5f9c3c],[-0.05,1.4,0.32,0.44,0x47802f],[0.02,1.6,0.8,0.44,0x588f38]].forEach(([x,y,z,s,c])=>L.push([new THREE.IcosahedronGeometry(1,0).scale(s*0.85,s*0.8,s).rotateY(z*3).translate(x,y,z),c,0.7]));
+  // bunches: wide at the top, one grape at the tip
+  for(const[s,z]of[[1,-0.75],[1,-0.05],[1,0.6],[-1,-0.4],[-1,0.25],[-1,0.9]])for(const[a,b,d]of[[0,0,-0.07],[0.02,-0.02,0.07],[0.02,-0.15,0]])L.push([new THREE.OctahedronGeometry(0.105,0).scale(1,1.15,1).translate(s*(0.36+a),1.12+b,z+d),b>-0.05?hi:grape]);return cropGeo(L);};
+const VINEG=[vineG(0x5a2d82,0x7b45a8),vineG(0x9cbf3a,0xb9d65a)];
+let vineN=0;
+function cropField(kind,cx,cz,w,d,rnd01){const corn=kind==='corn',dx=corn?1.6:3.4,dz=corn?1:2,nx=Math.floor((w-2)/dx),nz=Math.floor((d-3)/dz),n=nx*nz,F={kind,cx,cz,w,d,dx,dz,nx,nz,x0:cx-(nx-1)*dx/2,z0:cz-(nz-1)*dz/2,down:new Uint8Array(n),p:new Float32Array(n*3),juice:0,dirty:false};
+  const im=F.im=new THREE.InstancedMesh(corn?CORNG:VINEG[vineN%2],cropM,n),m=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),s=new THREE.Vector3(),v=new THREE.Vector3(),c=new THREE.Color();F.grape=vineN%2?0x9cbf3a:0x6a3594;if(!corn)vineN++;
+  F.put=i=>{const ix=i%nx,iz=(i/nx)|0,k=i*3,x=F.x0+ix*dx+F.p[k],z=F.z0+iz*dz+F.p[k+1],a=F.p[k+2];if(F.down[i])q.setFromEuler(e.set(1.45,F.fall||0,0,'YXZ')),s.set(1,0.9,corn?0.7:0.35);else q.setFromEuler(e.set(0,a,0)),s.set(1,corn?0.86+(i*37%29)/100:1,1);im.setMatrixAt(i,m.compose(v.set(x,F.down[i]?0.08:0,z),q,s));};
+  for(let i=0;i<n;i++){if(corn){F.p[i*3]=(rnd01()-.5)*0.3;F.p[i*3+1]=(rnd01()-.5)*0.4;F.p[i*3+2]=rnd01()*6.28;}else F.p[i*3+2]=rnd01()<0.5?0:PI;F.put(i);const k=0.86+rnd01()*0.2;im.setColorAt(i,c.setRGB(k,k,k*0.96));}
+  im.frustumCulled=false;im.visible=false;im.receiveShadow=true;scene.add(im);CROPS.push(F);return F;}
+function cropsReset(){for(const F of CROPS){let any=false;for(let i=0;i<F.down.length;i++)if(F.down[i]){F.down[i]=0;F.put(i);any=true;}if(any)F.im.instanceMatrix.needsUpdate=true;}}
+function cropsFrame(){const c=camera.position,cd=camera.getWorldDirection(new THREE.Vector3()),f=fwd(S.th),sp=Math.hypot(S.vx,S.vz);
+  for(const F of CROPS){const gx=Math.abs(c.x-F.cx)-F.w/2,gz=Math.abs(c.z-F.cz)-F.d/2,near=gx<240&&gz<240&&Math.hypot(Math.max(0,gx),Math.max(0,gz))<240&&(F.cx-c.x)*cd.x+(F.cz-c.z)*cd.z>-36;if(F.im.visible!==near)F.im.visible=near;
+    if(S.y>1.6||S.tor||sp<0.6||Math.abs(S.x-F.cx)>F.w/2+4||Math.abs(S.z-F.cz)>F.d/2+4)continue;
+    const i0=Math.max(0,Math.floor((S.x-3.2-F.x0)/F.dx)),i1=Math.min(F.nx-1,Math.ceil((S.x+3.2-F.x0)/F.dx)),j0=Math.max(0,Math.floor((S.z-3.2-F.z0)/F.dz)),j1=Math.min(F.nz-1,Math.ceil((S.z+3.2-F.z0)/F.dz)),corn=F.kind==='corn';let hit=0;
+    for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*F.nx+i;if(F.down[k])continue;const x=F.x0+i*F.dx+F.p[k*3],z=F.z0+j*F.dz+F.p[k*3+1],dx=x-S.x,dz=z-S.z,a=dx*f[0]+dz*f[1],b=dx*f[1]-dz*f[0];if(Math.abs(a)>CL+0.15||Math.abs(b)>C.hw+(corn?0.15:0.3))continue;
+      F.down[k]=1;F.fall=Math.atan2(S.vx,S.vz)+rnd(-0.35,0.35);F.put(k);hit++;
+      if(hit<4)for(let q=0;q<(corn?3:5);q++)emit(0,x+rnd(-.3,.3),rnd(0.6,1.5),z+rnd(-.3,.3),S.vx*0.4+rnd(-2,2),rnd(1,3.5),S.vz*0.4+rnd(-2,2),rnd(0.1,0.2),rnd(0.5,0.9),corn?(q?0x74b03e:0xf6c62c):q%2?F.grape:0x5f9c3c);}
+    if(hit){F.im.instanceMatrix.needsUpdate=true;const k=Math.pow(corn?0.997:0.985,hit);S.vx*=k;S.vz*=k;cropSnd(corn,sp);if(!F.told){CROPS.forEach(o=>{if(o.kind===F.kind)o.told=true;});toast(corn?'🌽 Through the corn!':'🍇 Through the grape vines!');}}}}
+let cropSndT=0;function cropSnd(corn,sp){if(!AC||muted||AC.currentTime<cropSndT)return;const t=AC.currentTime;cropSndT=t+0.06;const b=AC.createBuffer(1,AC.sampleRate*0.09,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length)**2;const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=corn?rnd(2200,3400):rnd(500,900);g.gain.value=Math.min(0.22,0.05+sp*0.008);s.connect(f);f.connect(g);g.connect(AC.destination);s.start(t);}
+
 // ---------- countryside round the outside: farms with fields and hay bales, and wind turbines ----------
 {const FT=(a,b)=>tex(64,64,(g)=>{g.fillStyle=a;g.fillRect(0,0,64,64);g.fillStyle=b;for(let i=0;i<4;i++)g.fillRect(i*16,0,8,64);for(let i=0;i<120;i++){g.fillStyle='rgba(0,0,0,.08)';g.fillRect(Math.random()*64,Math.random()*64,3,3);}}),FD=[FT('#c9a53c','#dcc05a'),FT('#5d8a34','#76a344'),FT('#7d5a38','#6a4a2c')];
   let sd=99;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
-  const farm=(x,z,q)=>{const s=q?1:-1;bldToy(x,z,14,10,6,0xb03a2e,0x5c5f66,true);bldToy(x+s*26,z+4,10,9,4,0xf3ead8,0x6b4a3a,true);const st=new THREE.Mesh(new THREE.CylinderGeometry(2.4,2.4,11,16),mat(0xc3c8ce));st.position.set(x-s*13,5.5,z);st.castShadow=true;scene.add(st);const cp=new THREE.Mesh(new THREE.SphereGeometry(2.45,14,7,0,PI*2,0,PI/2),mat(0x8b2f27));cp.position.set(x-s*13,11,z);scene.add(cp);addStatic(x-s*13,z,2,2,12);
-    [[-52,-34],[4,-34],[-52,38]].forEach(([a,b],i)=>{const w=48,d=44,cx=x+a+w/2,cz=z+b,g=new THREE.PlaneGeometry(w,d).rotateX(-PI/2),t=FD[(i+q)%3].clone();t.needsUpdate=true;t.repeat.set(w/8,d/8);const m=new THREE.Mesh(g,wetify(new THREE.MeshLambertMaterial({map:t,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),0.3));m.position.set(cx,0.012,cz);m.receiveShadow=true;scene.add(m);
-      if(i<2)for(let k=0;k<9;k++){const bx=cx+(r()-.5)*(w-6),bz=cz+(r()-.5)*(d-6);oneToy('bale','can',0xe0bd5c,bx,bz,1.6,1.4,1.6,r()*6,{m:120,th:2,hard:0.4,keep:0.75,R0:3,Rk:0.05});}});
+  const farm=(x,z,q,near)=>{const s=q?1:-1;bldToy(x,z,14,10,6,0xb03a2e,0x5c5f66,true);bldToy(x+s*26,z+4,10,9,4,0xf3ead8,0x6b4a3a,true);const st=new THREE.Mesh(new THREE.CylinderGeometry(2.4,2.4,11,16),mat(0xc3c8ce));st.position.set(x-s*13,5.5,z);st.castShadow=true;scene.add(st);const cp=new THREE.Mesh(new THREE.SphereGeometry(2.45,14,7,0,PI*2,0,PI/2),mat(0x8b2f27));cp.position.set(x-s*13,11,z);scene.add(cp);addStatic(x-s*13,z,2,2,12);
+    const field=(kind,cx,cz,w,d)=>{const g=new THREE.PlaneGeometry(w,d).rotateX(-PI/2),t=FD[kind==='hay'?0:kind==='corn'?2:1].clone();t.needsUpdate=true;t.repeat.set(w/8,d/8);const m=new THREE.Mesh(g,wetify(new THREE.MeshLambertMaterial({map:t,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),0.3));m.position.set(cx,0.012,cz);m.receiveShadow=true;scene.add(m);
+      if(kind!=='hay')cropField(kind,cx,cz,w,d,r);else for(let k=0;k<9;k++){const bx=cx+(r()-.5)*(w-6),bz=cz+(r()-.5)*(d-6);oneToy('bale','can',0xe0bd5c,bx,bz,1.6,1.4,1.6,r()*6,{m:120,th:2,hard:0.4,keep:0.75,R0:3,Rk:0.05});}};
+    field('corn',x+28,z-34,48,44);field('vine',x+28,z+38,48,44);field('hay',x-28,z-34,48,44);field('corn',x-28,z+38,48,44);
+    // the farm you arrive at has crops right up to the road
+    if(near){field('corn',x+76,z+38,38,44);field('vine',x+76,z-34,38,44);blocked.push([x+54,z-62,x+97,z+66]);}
     blocked.push([x-58,z-62,x+58,z+66]);};
-  farm(855,-200,0);farm(845,230,1);farm(830,760,0);farm(-380,850,1);farm(330,845,0);farm(-120,-835,1);farm(520,-835,0);
+  farm(855,-200,0);farm(845,230,1,true);farm(830,760,0);farm(-380,850,1);farm(330,845,0);farm(-120,-835,1);farm(520,-835,0);
   const bl=new THREE.BoxGeometry(0.9,15,0.25).translate(0,8,0),wm=mat(0xf2f4f6);[[760,-560],[815,-640],[765,-720],[840,-790],[-520,-850],[-590,-790],[-470,-780],[590,800],[650,870]].forEach(([x,z],i)=>{const p=new THREE.Mesh(new THREE.CylinderGeometry(0.75,1.5,40,10),wm);p.position.set(x,20,z);p.castShadow=true;scene.add(p);box(1.8,1.8,4.5,wm,x,40.4,z);const h=new THREE.Group();for(let k=0;k<3;k++){const b=new THREE.Mesh(bl,wm);b.rotation.z=k*PI*2/3;h.add(b);}h.position.set(x,40.4,z+2.6);h.rotation.z=i;scene.add(h);CO.turb.push(h);addStatic(x,z,1.3,1.3,40);blocked.push([x-6,z-6,x+6,z+6]);});}
 
 // ---------- Lakeside: a suburb of houses on a street grid, before the bridge ----------
@@ -1412,7 +1455,7 @@ function crashSound(s){if(!AC)return;const t=AC.currentTime,src=AC.createBufferS
   const o=AC.createOscillator();o.frequency.setValueAtTime(90,t);o.frequency.exponentialRampToValueAtTime(35,t+0.3);const og=AC.createGain();og.gain.setValueAtTime(Math.min(0.8,s/20),t);og.gain.exponentialRampToValueAtTime(0.001,t+0.35);o.connect(og).connect(master);o.start(t);o.stop(t+0.4);}
 
 // ---------- HUD helpers ----------
-let toastT=0;function toast(t){const e=$('toast');e.textContent=t;e.style.opacity=1;toastT=1.8;}
+let toastT=0;function toast(t){if(!t)return;const e=$('toast');e.textContent=t;e.style.opacity=1;toastT=1.8;}
 const zoneCol=v=>v<25?'#4cd964':v<55?'#ffd23f':v<85?'#ff8a1f':'#ff3b30';
 
 // ---------- deformation ----------
@@ -2219,7 +2262,7 @@ function wxFrame(dt,sp){const E=ENV[WS.type],ty=WS.type;WS.t+=dt;
   // snow cover, drifts and white trees
   snowCov.visible=drIM.visible=WS.snowD>0.01;
   if(snowCov.visible){snowCov.material.opacity=Math.min(0.82,WS.snowD*1.5);drT-=dt;if(Math.abs(WS.snowD-drLast)>0.01||drT>0){drT=0;drMatrices();}}
-  {const sw=Math.min(0.6,WS.snowD*0.9);if(Math.abs(sw-(WS.hw||0))>0.004){WS.hw=sw;hillMat.emissive.setScalar(sw);CO.mat.emissive.setScalar(sw*0.8);CO.bush.emissive.setScalar(sw*0.8);trailMat.forEach(m=>m.emissive.setScalar(sw));}}
+  {const sw=Math.min(0.6,WS.snowD*0.9);if(Math.abs(sw-(WS.hw||0))>0.004){WS.hw=sw;hillMat.emissive.setScalar(sw);CO.mat.emissive.setScalar(sw*0.8);CO.bush.emissive.setScalar(sw*0.8);cropM.emissive.setScalar(sw*0.7);trailMat.forEach(m=>m.emissive.setScalar(sw));}}
   const lw=Math.min(0.75,WS.snowD*1.2);if(Math.abs(lw-(WS.lw||0))>0.005||WS.dirty){WS.lw=lw;WS.dirty=false;[leafM,leafM2,pineM,pineM2].forEach((m,i)=>m.color.copy(leafBase[i]).lerp(WHITE,lw));}
   if(running&&WS.snowD>0.2&&S.ground&&sp>8&&Math.random()<0.5){const w=wheels[2+(Math.random()*2|0)],f=fwd(S.th),l=lat(S.th);emit(0,S.x+l[0]*w.x+f[0]*w.z,0.2,S.z+l[1]*w.x+f[1]*w.z,-S.vx*0.1+rnd(-1,1),rnd(0.5,1.5),-S.vz*0.1+rnd(-1,1),0.25,0.7,0xffffff);}
   // tornado visuals
@@ -2361,7 +2404,7 @@ let camMode=0;const camNames=['Chase cam','Hood cam','Sky cam','Driver cam'];
 function setCam(m){camMode=m;toast(camNames[m]);}
 function cycleCam(){setCam((camMode+1)%4);}
 function toggleMute(){muted=!muted;if(master)master.gain.value=muted?0:0.5;{const b=$('bMute');b.textContent=muted?'🔇':'🔊';b.setAttribute('aria-label',muted?'Sound off (M)':'Sound on (M)');}}
-const PLACES={hw2:'Lake Freeway: exits for Lakeside, the pier and the city',hw3:'City Freeway: the city is the next exit',hw4:'Forest Freeway: exits for the forest and the cats',fly:'Stay left for the flyover!',hwy:'Highway start: floor it!',twr:'Tower: park on the yellow lift',lot:'Smash Alley is straight ahead: break all 12 things!',forest:'Forest trails: hills, bumps and low grip',cliff:'The cliff: climb it, then drive off the end!',pond:'Lake: drive off the end of the pier',bridge:'Jump lane: floor it! Or move left onto the bridge (no guard rails)',homes:'Lakeside: houses and quiet streets',volcano:'Volcano: drive up the spiral road to the crater · don\'t fall in!',cats:'Cat garden: the cats are quick, go slow',city:'City: watch out for traffic'};
+const PLACES={hw2:'Lake Freeway: exits for Lakeside, the pier and the city',hw3:'City Freeway: the city is the next exit',hw4:'Forest Freeway: exits for the forest and the cats',fly:'Stay left for the flyover!',hwy:'Highway start: floor it!',twr:'Tower: park on the yellow lift',lot:'Smash Alley is straight ahead: break all 12 things!',forest:'Forest trails: hills, bumps and low grip',cliff:'The cliff: climb it, then drive off the end!',pond:'Lake: drive off the end of the pier',bridge:'Jump lane: floor it! Or move left onto the bridge (no guard rails)',homes:'Lakeside: houses and quiet streets',volcano:'Volcano: drive up the spiral road to the crater · don\'t fall in!',cats:'Cat garden: the cats are quick, go slow',city:'City: watch out for traffic',coast:'Coast highway: twisty cliff road, slow down for the bends!',beach:'Beach: sand, palm trees and the ocean',farm:'Farms: drive through the corn and the grape vines!'};
 function goTo(w){spawnAt=w==='lot'?'smash':w;if(w==='lot')toyReset(T=>Math.abs(T.x-LX)<135&&Math.abs(T.z-LZ)<60);repair(false);for(const t of TRK)if(Math.min(Math.hypot(t.cab.x-S.x,t.cab.z-S.z),Math.hypot(t.trl.x-S.x,t.trl.z-S.z))<45)resetTruck(t,t.R,(t.s+t.R.L/2)%t.R.L);toast(PLACES[w]);}
 $('bRepair').onclick=()=>repair();$('bCam').onclick=cycleCam;$('bProps').onclick=()=>{resetProps();resetNpcs();resetCyc();resetDestruct();toast('World reset: houses, trees, roads, props and traffic');};$('bMute').onclick=e=>{toggleMute();e.currentTarget.blur();};
 $('goSel').onchange=e=>{const v=e.target.value;e.target.value='';e.target.blur();if(v)goTo(v);};
@@ -2432,7 +2475,7 @@ function step(dt){
   }else if(C.hop&&want.jump&&S.ground){liftOff();S.vy=2.6;}
   want.jump=want.flip=0;
   if(S.flipT>0){S.flipT-=dt;if(S.flipT<=0){S.flipT=0;toast('Backflip!');}}
-  if(hyd>0.3){if(!S.hydS){S.hydS=(Math.random()<.5?-1:1)*rnd(0.4,0.9);if(toastT<1.2)toast('🌊 Hydroplaning! The tyres lost the road');}S.w+=S.hydS*hyd*dt*1.5;}else if(fd<=0)S.hydS=0;
+  if(hyd>0.3){if(!S.hydS){S.hydS=(Math.random()<.5?-1:1)*rnd(0.4,0.9);if(toastT<1.2)toast('🌊 Hydroplaning! The tires lost their grip');}S.w+=S.hydS*hyd*dt*1.5;}else if(fd<=0)S.hydS=0;
   S.accF=lerp(S.accF,FxC/M,0.03);S.accL=lerp(S.accL,Fl/M,0.03);
   S.vx+=(f[0]*FxC+l[0]*Fl)/M*dt;S.vz+=(f[1]*FxC+l[1]*Fl)/M*dt;S.w+=tq/I*dt;windPush(dt);
   if(!(AP.on?AP.up:K.up)&&!(AP.on?AP.dn:K.down)&&S.ground&&WS.lift<0.05&&Math.hypot(S.vx,S.vz)<0.25){S.vx*=0.8;S.vz*=0.8;S.w*=0.8;}
@@ -2490,6 +2533,7 @@ function paintMap(cv,MS){const g=cv.getContext('2d'),P=(x,z)=>[(x+WX)*MS,(z+WZ)*
     g.fillStyle=gr;g.beginPath();g.arc(a,b,V.R*MS,0,7);g.fill();g.strokeStyle='#8a7d70';g.lineWidth=Math.max(2,9*MS);g.beginPath();for(let ph=0;ph<=V.PHI+0.01;ph+=0.04){const pe=Math.min(ph,V.PHI),r=V.r0*Math.exp(-V.k*pe),[u,w]=P(V.x+Math.cos(V.th0+pe)*r,V.z+Math.sin(V.th0+pe)*r);ph?g.lineTo(u,w):g.moveTo(u,w);}g.stroke();}
   for(let j=0;j<250;j++)for(let i=0;i<43;i++){const x=-1000+i*8+4,z=-1000+j*8+4;if(x>CO.x1)continue;const h=coastG(x,z),sl=coastG(x+4,z)-coastG(x-4,z);if(h<WL)g.fillStyle=h<-3?'#2374b8':'#35a9c9';else if(h<1.8&&x<CO.xr(z)-12)g.fillStyle='#e3d09c';else{const k=clamp(1+sl*0.05,0.65,1.25);g.fillStyle=`rgb(${84*k|0},${132*k|0},${62*k|0})`;}R(x-4.5,z-4.5,x+4.5,z+4.5);}
   CURV.forEach(c=>{for(const[w,col]of[[c.half*2+3,'#e9e4d6'],[c.half*2,c.col]]){g.strokeStyle=col;g.lineWidth=Math.max(1.5,w*MS);g.lineCap='round';g.beginPath();c.P.forEach((p,i)=>{const[a,b]=P(p.x,p.z);i?g.lineTo(a,b):g.moveTo(a,b);});g.stroke();}});
+  CROPS.forEach(F=>{g.fillStyle=F.kind==='corn'?'#d8b93a':'#7a4a9c';R(F.cx-F.w/2,F.cz-F.d/2,F.cx+F.w/2,F.cz+F.d/2);});
   roads.forEach(r=>{g.fillStyle=r.type==='dirt'?'#b9925e':r.type==='trail'?'#a07a4a':r.type==='hw'?'#2f343a':'#4a4f57';R(r.x0,r.z0,r.x1,r.z1);});
   RAMPS.forEach(r=>{g.fillStyle=r.col||'#ffd23f';R(r.x0,r.z0,r.x1,r.z1);});PLATS.forEach(r=>{g.fillStyle=r.col||'#9a6b3f';R(r.x0,r.z0,r.x1,r.z1);});
   FW.ribs.slice().reverse().sort((a,b)=>(a.kind==='main')-(b.kind==='main')).forEach(({st,kind})=>{for(const[c,w]of[['#e9e4d6',kind==='main'?26:12],[kind==='main'?'#2b4f8f':'#3c66ad',kind==='main'?18:7]]){g.strokeStyle=c;g.lineWidth=Math.max(1,w*MS);g.beginPath();st.forEach((q,i)=>{const[a,b]=P(q.x+q.nx*(q.l+q.r)/2,q.z+q.nz*(q.l+q.r)/2);i?g.lineTo(a,b):g.moveTo(a,b);});g.stroke();}});
@@ -2832,7 +2876,7 @@ function destructFrame(dt){rubStep(dt);ftStep(dt);burnStep(dt);geyStep(dt);quake
   for(const c of QK.cracks)if(c.k<1){c.k=Math.min(1,c.k+dt*1.2);c.m.scale.set(c.k,1,c.k);}
   if(DZ.dirty){rubIM.instanceMatrix.needsUpdate=true;DZ.dirty=false;}if(DZ.cdirty){rubIM.instanceColor.needsUpdate=true;DZ.cdirty=false;}}
 // put the world back
-function resetDestruct(){volReset();toyReset();
+function resetDestruct(){cropsReset();volReset();toyReset();
   for(const B of BREAKABLE){B.broken=false;B.burn=null;B.statics.forEach(o=>o.dead=false);for(const r of B.rings)for(const c of r)c.st.dead=true;
     if(B.kind==='house'){for(const [im,i,a] of B.saved){im.instanceMatrix.array.set(a,i*16);im.instanceMatrix.needsUpdate=true;}if(NBROOF&&B.roofY){const p=NBROOF.attributes.position,[a]=B.rp;B.roofY.forEach((y,j)=>p.setY(a/3+j,y));p.needsUpdate=true;}}
     else if(B.tower)towerRestore(B);else B.mesh.visible=true;B.blocks=[];B.rings=[];B.roof=[];}
@@ -3269,7 +3313,7 @@ function frame(now){
   if(S.wet&&S.y<WL-0.4&&Math.random()<0.25)emit(0,S.x+rnd(-1,1),S.y+1.2,S.z+rnd(-1,1),0,1.4,0,0.07,0.9,0xe8f6ff);
   if(running&&S.ground&&sp>7&&surfMu(S.x,S.z,S.y)<1&&Math.random()<0.5){const w=wheels[2+(Math.random()*2|0)];emit(2,S.x+l[0]*w.x+f[0]*w.z,S.y+0.15,S.z+l[1]*w.x+f[1]*w.z,-S.vx*0.15+rnd(-1,1),rnd(1,2.5),-S.vz*0.15+rnd(-1,1),rnd(0.08,0.16),rnd(0.6,1.1),0x7a5a36);}
   waterTex.offset.x+=dt*0.012;waterTex.offset.y+=dt*0.007;
-  fireLvl=Math.max(fireLvl,npcFrame(dt));catsFrame(dt);cycFrame(dt);dayCalc(dt);wxFrame(dt,sp);nightFrame(dt);destructFrame(dt);toyFrame(dt);volFrame(dt);drvFrame(dt);
+  fireLvl=Math.max(fireLvl,npcFrame(dt));catsFrame(dt);cycFrame(dt);dayCalc(dt);wxFrame(dt,sp);nightFrame(dt);destructFrame(dt);toyFrame(dt);cropsFrame();volFrame(dt);drvFrame(dt);
   for(const p of pool){if(p.life<=0)continue;p.life-=dt;if(p.life<=0){p.m.visible=false;continue;}const t=p.life/p.max;
     if(p.type===0){p.vx*=0.98;p.vz*=0.98;p.m.scale.setScalar(p.s*(1+(1-t)*4));p.m.material.opacity=0.55*t;}
     else if(p.type===3){p.vy+=2*dt;p.vx*=0.97;p.vz*=0.97;p.m.scale.setScalar(p.s*(0.35+0.9*t)*(0.85+Math.random()*0.3));p.m.material.opacity=Math.min(1,t*1.6);}
