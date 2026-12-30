@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Blockyard Crash</title>
-<meta name="claude:search" content="A 3D driving and crash sandbox in a big blocky, toy-like world with four cars to choose from: two sedans, a thruster-equipped roadster and a hypercar. Floor it down a long highway to top speed and launch off a jump ramp, ride an elevator to the roof of a ten-storey tower and drive off the edge, bounce down a rough forest trail, drive off a pier into a pond, honk at traffic, visit a garden where a family of cats lives, or wreck the car on walls, trees and other cars and watch it crumple and catch fire. Soft-body style car crash simulator, driving game, stunt sandbox with NPC traffic.">
+<meta name="claude:search" content="A 3D driving and crash sandbox in a big blocky, toy-like world with five vehicles to choose from: two sedans, a thruster-equipped roadster, a hypercar and a semi-truck with a trailer. Floor it down a long highway to top speed and launch off a jump ramp, ride an elevator to the roof of a ten-storey tower and drive off the edge, bounce down a rough forest trail, drive off a pier into a pond, honk at traffic, visit a garden where a family of cats lives, or wreck the car on walls, trees and other cars and watch it crumple and catch fire. Soft-body style car crash simulator, driving game, stunt sandbox with NPC traffic.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -77,6 +77,25 @@ body.pad #touch,body.pad #tthr,body.pad #thonk{display:none!important}
 .keys b{color:#fff}
 .go{display:flex;gap:10px;flex-wrap:wrap}.go button{flex:1 1 180px;font-size:17px;min-height:52px}
 @media(max-width:600px){#top button,#top select{min-height:36px;font-size:13px;padding:0 10px}#top kbd,#bProps,#bDrv{display:none}#top{gap:6px}#spd{font-size:40px}#speed{min-width:120px;bottom:100px}#dmg{width:130px;padding:8px}#dmg svg{width:60px;height:100px}#integ{font-size:22px}#top{max-width:calc(100% - 156px)}#top .brand small{display:none}#toast{font-size:17px;top:auto;bottom:190px}#mapbox{top:232px;bottom:auto;padding:6px}#map{width:110px;height:110px}#help{display:none}}
+/* settings: a paused world behind big stone blocks */
+#bSet{width:44px;padding:0;font-size:22px;line-height:1}
+#set{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;padding:16px;overflow:auto;color:#fff;background:rgba(16,14,12,.88) repeating-conic-gradient(rgba(255,255,255,.035) 0 25%,transparent 0 50%) 0 0/64px 64px}
+#set[open]{display:grid;place-items:center}#set::backdrop{background:none}
+#set .sbox{width:100%;max-width:640px;text-align:center}
+#set h2{margin:0 0 4px;font-size:34px;font-weight:800;text-shadow:0 3px 0 rgba(0,0,0,.6)}#set p{margin:0 0 18px;color:#d5d9e0;font-size:14px}
+#set .sgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}#set .wide{grid-column:1/-1}
+#set .mb,#set .mbar{font:700 17px Rubik,system-ui,sans-serif;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.55);min-height:54px;border-radius:0;border:2px solid #0c0d0f;background:#6d7178;box-shadow:inset 0 3px 0 rgba(255,255,255,.28),inset 3px 0 0 rgba(255,255,255,.14),inset 0 -5px 0 rgba(0,0,0,.32)}
+#set .mb:active{transform:none;background:#5d6168}#set .mb b{color:#9dff8a}#set .mb[aria-checked=false]{background:#4b4e55}#set .mb[aria-checked=false] b{color:#ff9d92}
+#set .mb:focus-visible,#set .mbar:focus-within{outline:3px solid var(--acc);outline-offset:0}
+@media(hover:hover){#set .mb:hover{background:#7b8598}#set .mb[aria-checked=false]:hover{background:#5a606d}}
+#set .mbar{position:relative;display:block;background:#2b2d31;box-shadow:inset 0 4px 0 rgba(0,0,0,.4);cursor:pointer}
+#set .mbar span{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+#set .mbar i{position:absolute;top:0;bottom:0;width:2px;background:rgba(255,255,255,.16);pointer-events:none}
+#sDay{-webkit-appearance:none;appearance:none;display:block;width:100%;height:50px;margin:0;background:none;cursor:pointer;outline:0;touch-action:none}
+#sDay::-webkit-slider-runnable-track{height:50px;background:none}#sDay::-moz-range-track{height:50px;background:none}
+#sDay::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:50px;border-radius:0;border:2px solid #0c0d0f;background:#8b9099;box-shadow:inset 0 3px 0 rgba(255,255,255,.4),inset 0 -5px 0 rgba(0,0,0,.3)}
+#sDay::-moz-range-thumb{box-sizing:border-box;width:22px;height:50px;border-radius:0;border:2px solid #0c0d0f;background:#8b9099;box-shadow:inset 0 3px 0 rgba(255,255,255,.4),inset 0 -5px 0 rgba(0,0,0,.3)}
+@media(max-width:600px){#bSet{width:36px}#set .sgrid{gap:9px}#set .mb,#set .mbar{font-size:15px}#set .mb{padding:0 6px}#set h2{font-size:28px}}
 </style>
 </head>
 <body>
@@ -84,6 +103,7 @@ body.pad #touch,body.pad #tthr,body.pad #thonk{display:none!important}
 <canvas id="wipers"></canvas>
 <canvas id="frost"></canvas>
 <div id="top">
+  <button id="bSet" class="ghost" aria-label="Settings (Esc)" title="Settings (Esc)">☰</button>
   <div class="tile brand">Blockyard Crash<small id="carname">Tesla Model 3 · 500 × 500 block world</small></div>
   <button id="bRepair">Repair <kbd>R</kbd></button>
   <button id="bCar" class="ghost">Next car <kbd>N</kbd></button>
@@ -134,16 +154,28 @@ body.pad #touch,body.pad #tthr,body.pad #thonk{display:none!important}
     <div id="wxStart"><button data-w="clear">☀️ Clear</button><button data-w="rain" class="ghost">🌧️ Rain</button><button data-w="storm" class="ghost">⛈️ Storm</button><button data-w="snow" class="ghost">❄️ Snow</button><button data-w="hail" class="ghost">🧊 Hail</button><button data-w="tornado" class="ghost">🌪️ Tornado</button><button data-w="random" class="ghost">🎲 Random</button></div>
     <div class="lab">Where to start</div>
     <div id="plStart" class="chips"><button data-p="hwy">🛣️ Highway</button><button data-p="coast" class="ghost">🌊 Coast highway</button><button data-p="lot" class="ghost">💥 Crash lot</button><button data-p="bridge" class="ghost">🌉 Lakeside jump</button><button data-p="volcano" class="ghost">🌋 Volcano</button><button data-p="forest" class="ghost">🌲 Forest trail</button><button data-p="city" class="ghost">🏙️ City</button></div>
-    <div class="go"><button id="goH">Start driving</button></div>
-    <details><summary>Controls</summary><div class="keys"><b>W / ↑</b><span>Accelerate</span><b>S / ↓</b><span>Brake, then reverse</span><b>A D / ← →</b><span>Steer</span><b>Space</b><span>Handbrake (drift)</span><b>Q</b><span>Honk the horn</span><b>H · L · B</b><span>Go to highway · crash lot · tower (more places in the Go to menu)</span><b>R · C · T</b><span>Repair · camera · reset props and traffic</span><b>1–5 · N</b><span>Switch car</span><b>Shift · J · K · F</b><span>Roadster thrusters: boost · jump · hover (hold) · backflip</span><b>J</b><span>U9 suspension hop</span><b>I · M</b><span>Driver window · sound</span></div></details>
-    <details><summary>About this game</summary><p>A 500 × 500 block world with an ocean coast, a winding coast highway with an arch bridge over a canyon, a beach, farms with corn and grape vines, wind turbines, a highway with a bypass around the jump, a raised freeway loop with on-ramps, off-ramps and flyovers, a jump ramp, a crash lot with a Smash Alley full of things to break, a 10-story tower with an open roof, a hilly forest with winding, branching dirt trails and a big cliff to climb and drive off, Lakeside, a suburb of houses, a long lake bridge with no guard rails and an exit to a huge jump over the water, a pier to drive off, cyclists on the forest trails, a city with traffic lights, and a garden where a family of cats lives. Ten semi-trucks haul containers around the world, and sometimes one turns too fast and tips over. You can drive one yourself: pick the Tesla Semi and take the bends slowly. Crash hard enough and cars catch fire. In the rain every street gets wet and slippery, floods build up and cars hydroplane. Pick the weather: rain, thunderstorm, snow, hail or a tornado.</p></details>
+    <div class="go"><button id="goH">Start driving</button><button id="goSet" class="ghost" style="flex:0 1 130px">☰ Settings</button></div>
+    <details><summary>Controls</summary><div class="keys"><b>W / ↑</b><span>Accelerate</span><b>S / ↓</b><span>Brake, then reverse</span><b>A D / ← →</b><span>Steer</span><b>Space</b><span>Handbrake (drift)</span><b>Q</b><span>Honk the horn</span><b>H · L · B</b><span>Go to highway · crash lot · tower (more places in the Go to menu)</span><b>R · C · T</b><span>Repair · camera · reset props and traffic</span><b>1–5 · N</b><span>Switch car</span><b>Shift · J · K · F</b><span>Roadster thrusters: boost · jump · hover (hold) · backflip</span><b>J</b><span>U9 suspension hop</span><b>I · M</b><span>Driver window · sound</span><b>Esc</b><span>Settings (☰ button)</span><b>G</b><span>All traffic on or off</span></div></details>
+    <details><summary>About this game</summary><p>A 500 × 500 block world with an ocean coast, a winding coast highway with an arch bridge over a canyon, a beach, farms with corn and grape vines, wind turbines, a highway with a bypass around the jump, a raised freeway loop with on-ramps, off-ramps and flyovers, a jump ramp, a crash lot with a Smash Alley full of things to break, a 10-story tower with an open roof, a hilly forest with winding, branching dirt trails and a big cliff to climb and drive off, Lakeside, a suburb of houses, a long lake bridge with no guard rails and an exit to a huge jump over the water, a pier to drive off, cyclists on the forest trails, a city with traffic lights, and a garden where a family of cats lives. Ten semi-trucks haul containers around the world, and sometimes one turns too fast and tips over. You can drive one yourself: pick the Tesla Semi and take the bends slowly. Crash hard enough and cars catch fire (you can turn fire off in Settings). In the rain every street gets wet and slippery, floods build up and cars hydroplane. Pick the weather: rain, thunderstorm, snow, hail or a tornado.</p></details>
   </div>
 </div>
+<dialog id="set" aria-labelledby="setH"><div class="sbox">
+  <h2 id="setH">Settings</h2><p id="sNote">Game paused</p>
+  <div class="sgrid">
+    <label class="mbar wide"><input id="sDay" type="range" min="0" max="4" step="1" aria-label="Day length"><span id="sDayT"></span></label>
+    <button class="mb" role="switch" data-s="fire"></button><button class="mb" role="switch" data-s="cars"></button>
+    <button class="mb" role="switch" data-s="trucks"></button><button class="mb" role="switch" data-s="bikes"></button>
+    <button class="mb wide" id="sDone">Done</button>
+  </div></div></dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t, rnd=(a,b)=>a+Math.random()*(b-a);
+// player settings, kept for next time where the browser allows it
+const SET={fire:true,cars:true,trucks:true,bikes:true,day:2},DAYS=[6,8,10,15,20];
+try{const o=JSON.parse(localStorage.getItem('blockyard-settings')||'{}');for(const k in SET)if(typeof o[k]===typeof SET[k])SET[k]=o[k];SET.day=clamp(Math.round(SET.day),0,4);}catch(e){}
+let paused=false;
 let seed=11;const srnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 if(!window.THREE){$('start').querySelector('p').textContent='The 3D engine could not load. Check your connection and reload.';throw new Error('no three');}
 
@@ -1644,7 +1676,7 @@ const FIRE=[0xffc02a,0xff8a14,0xff4a0a,0xff6a10];
 const fireL1=new THREE.PointLight(0xff7a2a,0,18,2),fireL2=new THREE.PointLight(0xff7a2a,0,18,2);scene.add(fireL1,fireL2);
 // a crash only starts a fire when the car itself was doing over 100 km/h (S.hv: its speed just before the hit)
 const FIREV=100/3.6;
-function ignite(){if(S.fire>0||S.wet)return;S.fire=0.001;S.charT=0;toast('FIRE! The car is burning · R to repair');}
+function ignite(){if(!SET.fire||S.fire>0||S.wet)return;S.fire=0.001;S.charT=0;toast('FIRE! The car is burning · R to repair');}
 function flames(x,y,z,th,hw,hd,vx,vz,n,fi){const f=fwd(th),l=lat(th);
   for(let i=0;i<n;i++){const lz=rnd(-hd*0.6,hd*0.85),lx=rnd(-hw*0.7,hw*0.7);const under=Math.random()<0.3;emit(3,x+l[0]*lx*(under?1.3:1)+f[0]*lz,y+(under?rnd(0.15,0.4):rnd(0.85,1.45)),z+l[1]*lx*(under?1.3:1)+f[1]*lz,vx*0.9+rnd(-.4,.4),rnd(1.6,3.2),vz*0.9+rnd(-.4,.4),rnd(0.3,0.55),rnd(0.4,0.75),FIRE[(Math.random()*4)|0]);}
   if(Math.random()<0.2+0.4*fi)emit(0,x+rnd(-.7,.7),y+2,z+rnd(-.7,.7),vx*0.8+rnd(-.3,.3),rnd(2,3),vz*0.8+rnd(-.3,.3),0.34,rnd(1.8,2.8),0x2a2a2a);}
@@ -1732,7 +1764,7 @@ const npcBox=n=>obb(n.x,n.z,n.hw,n.hd,n.th);
 function npcHonk(n){if(!AC||muted||!npcsOn)return;const d=Math.hypot(n.x-S.x,n.z-S.z),v=0.11*clamp(1-d/110,0,1);if(v<0.004)return;
   hornSound(n.horn[0]*0.98,n.horn[1]*0.98,v,0.28);if(Math.random()<0.5)setTimeout(()=>hornSound(n.horn[0]*0.98,n.horn[1]*0.98,v,0.22),380);}
 function wreckNpc(n){if(n.mode==='wreck')return;n.mode='wreck';n.vx=n.v*Math.sin(n.th);n.vz=n.v*Math.cos(n.th);n.w=0;n.wt=0;n.v=0;n.roll=rnd(-0.04,0.04);n.pitch=rnd(-0.03,0.03);}
-function igniteNpc(n){if(n.fire>0||n.y<WL)return;n.fire=0.001;}
+function igniteNpc(n){if(!SET.fire||n.fire>0||n.y<WL)return;n.fire=0.001;}
 function npcDent(n,wx,wz,dx,dz,s){const depth=Math.min(0.55,(s-3)*0.035);if(depth<0.01)return;
   if(!n.cloned){n.cloned=true;n.meshes.forEach(m=>{m.geometry=m.geometry.clone();});}
   const f=fwd(n.th),l=lat(n.th),px=wx-n.x,pz=wz-n.z,lx=px*l[0]+pz*l[1],lz=px*f[0]+pz*f[1],dlx=dx*l[0]+dz*l[1],dlz=dx*f[0]+dz*f[1],R=0.7+depth*2.2;
@@ -1744,7 +1776,7 @@ function resetNpc(n){if(n.cloned){n.meshes.forEach((m,i)=>{m.geometry.dispose();
   for(let k=0;k<8;k++){const p=routeAt(ROUTES[n.ri],n.s);if(Math.hypot(p[0]-S.x,p[1]-S.z)>16)break;n.s+=25;}
   n.pm.color.copy(n.col);placeNpc(n);n.grp.visible=npcsOn;}
 function resetNpcs(){npcs.forEach(resetNpc);resetTrucks();}
-function toggleTraffic(){npcsOn=!npcsOn;resetNpcs();toast(npcsOn?'Traffic on':'Traffic off');}
+function toggleTraffic(){const on=!npcsOn;SET.cars=SET.trucks=on;setApply();toast(on?'Traffic on':'Traffic off');}
 // ---------- highway traffic: the same cars are reused, so the highway near you is always busy ----------
 const HWS=HWN.map(ri=>{const R=ROUTES[ri],L=[];for(let s=0;s<R.L;s+=12){const p=routeAt(R,s);L.push([p[0],p[1],s,ri]);}return L;}).flat(),HWT={t:0,x:1e9,z:0,near:0};
 function hwStream(dt){HWT.t-=dt;HWT.near-=dt;if(HWT.t>0||!npcsOn||!running)return;HWT.t=0.2;
@@ -1809,7 +1841,7 @@ function tkSpill(t,n){if(t.cargo.length||t.told==='x')return;const b=t.trl,q=tkB
     m.position.set(q.c[0]-f[0]*(b.hd+0.8)+rnd(-1,1),b.y+rnd(0.8,2),q.c[1]-f[1]*(b.hd+0.8)+rnd(-1,1));scene.add(m);t.cargo.push(m);debris.push({m,vx:b.vx*rnd(0.3,0.9)-f[0]*rnd(0,3)+rnd(-2.5,2.5),vy:rnd(1,5),vz:b.vz*rnd(0.3,0.9)-f[1]*rnd(0,3)+rnd(-2.5,2.5),wx:rnd(-6,6),wy:rnd(-4,4),wz:rnd(-6,6),r:s*0.5});}}
 // too fast: tip over to the outside of the bend
 function tkFall(t,left){tkWreck(t);const sg=left?1:-1;tkTip(t.trl,sg,0.9);t.cab.w=sg*0.5;t.trl.w=sg*0.12;t.capT=0.35;t.capS=sg;TKT.falls++;const d=Math.hypot(t.trl.x-S.x,t.trl.z-S.z);if(d<260)toast('🚛 A semi-truck turned too fast and tipped over!');}
-function truckStep(dt){if(!running)return;if(FL.lv>0.02||TRK[0].fl)for(const t of TRK)t.fl=t.R.fw?0:floodAt(t.cab.x,t.cab.z);
+function truckStep(dt){if(!running)return;if(FL.lv>0.02||TRK.length&&TRK[0].fl)for(const t of TRK)t.fl=t.R.fw?0:floodAt(t.cab.x,t.cab.z);
   // the four highway trucks move to whichever highway you are near
   TKT.st-=dt;if(TKT.st<=0){TKT.st=0.5;const v=Math.hypot(S.vx,S.vz);let nr=0,nd=1e9;for(const p of HWS){const d=Math.hypot(p[0]-S.x,p[1]-S.z);if(d<nd){nd=d;nr=p[3];}}const one=nr===HWN[0];
     for(const t of TRK){const d=Math.hypot(t.trl.x-S.x,t.trl.z-S.z);if(!t.hw){if(t.mode==='wreck'&&t.wt>70&&d>200){const p=routeAt(t.R,t.sh);if(Math.hypot(p[0]-S.x,p[1]-S.z)>200)resetTruck(t,t.R0,t.sh);}continue;}
@@ -1861,7 +1893,7 @@ function tkVsCar(t,b){if(S.y>tkH(b)-0.25||S.y+1.3<b.y)return;const r=sat(carBox(
   if(s>2.5){const q=tkBox(b);damage(r.cx,r.cz,r.n[0],r.n[1],s,{x:q.c[0],z:q.c[1],hw:q.hw,hd:q.hd,r:b.th,h:tkH(b)});npcDent(b,r.cx,r.cz,-r.n[0],-r.n[1],s*1.5);}
   // a hard hit from the side knocks it over, away from you
   const l=lat(b.th),side=-(r.n[0]*l[0]+r.n[1]*l[1]);if(s>15&&Math.abs(side)>0.6&&!b.tip){tkTip(b,side>0?-1:1,0.5+s*0.025);toast('🚛 You knocked over a semi-truck!');}
-  if(s>13&&b===t.trl)tkSpill(t,7);if(s>=12&&S.hv>=FIREV&&b===t.cab&&!t.fire)t.fire=0.001;}
+  if(s>13&&b===t.trl)tkSpill(t,7);if(s>=12&&S.hv>=FIREV&&b===t.cab&&!t.fire&&SET.fire)t.fire=0.001;}
 function tkVsNpc(t,b,n){if(n.y>b.y+3||n.y<b.y-1.5)return;const r=sat(npcBox(n),tkBox(b));if(!r)return;const vn=(n.vx-b.vx)*r.n[0]+(n.vz-b.vz)*r.n[1],s=-vn;
   if(n.mode==='drive'){if(s<4)return;wreckNpc(n);}if(s>8&&t.mode==='drive'&&n.mode==='wreck'&&Math.hypot(n.vx,n.vz)>14)tkWreck(t);
   n.x+=r.n[0]*r.d;n.z+=r.n[1]*r.d;if(s>0){n.vx+=r.n[0]*s*1.15;n.vz+=r.n[1]*s*1.15;n.w+=rnd(-1,1)*Math.min(2,s*0.12);if(s>3){npcDent(n,r.cx,r.cz,r.n[0],r.n[1],s);npcDent(b,r.cx,r.cz,-r.n[0],-r.n[1],s);const d=Math.hypot(r.cx-S.x,r.cz-S.z);if(d<80)crashSound(s*clamp(1-d/80,0,1));}}}
@@ -2502,6 +2534,8 @@ function padPoll(){if(!navigator.getGamepads)return;const L=navigator.getGamepad
   const B=i=>g.buttons[i]?(g.buttons[i].value>0.1||g.buttons[i].pressed):false,V=i=>g.buttons[i]?Math.max(g.buttons[i].value,g.buttons[i].pressed?1:0):0;
   const sw=PAD.swap,bB=sw?1:0,bA=sw?0:1,bY=sw?3:2,bX=sw?2:3;
   const down=i=>B(i)&&!PAD.prev[i];
+  if(paused){setPad(down,bA,bB);PAD.prev=g.buttons.map((b,i)=>B(i));return;}
+  if(down(10)){PAD.prev=g.buttons.map((b,i)=>B(i));setOpen();return;}
   // steering: left stick (smooth) or d-pad left/right; small dead zone, then a gentle curve for fine control
   let x=g.axes[0]||0;const dz=0.12;x=Math.abs(x)<dz?0:Math.sign(x)*(Math.abs(x)-dz)/(1-dz);x=Math.sign(x)*Math.pow(Math.abs(x),1.3);
   if(B(14))x=-1;if(B(15))x=1;x=Math.round(x*50)/50;
@@ -2682,7 +2716,7 @@ const NIGHTC=new THREE.Color(0x0a1226),DUSKC=new THREE.Color(0xff8f5a),sunDay=ne
   hemiDay=new THREE.Color(0xffffff),hemiNight=new THREE.Color(0x6278b8),tmpC=new THREE.Color(),sunDir=new THREE.Vector3(),moonDir=new THREE.Vector3();
 function dayTint(c){const cl=WS.type==='clear'?1:0.3;c.lerp(NIGHTC,1-Math.max(DN.D,DN.W*0.8*cl));c.lerp(DUSKC,DN.W*0.6*cl);return c;}
 function dayCalc(dt){
-  if(DN.mode==='day')DN.t=150;else if(DN.mode==='night')DN.t=450;else if(running)DN.t=(DN.t+dt)%DAYLEN;
+  if(DN.mode==='day')DN.t=150;else if(DN.mode==='night')DN.t=450;else if(running)DN.t=(DN.t+dt*10/DAYS[SET.day])%DAYLEN;
   const a=DN.t/DAYLEN*Math.PI*2,h=Math.sin(a),u=clamp((h+0.12)/0.36,0,1);DN.h=h;DN.D=u*u*(3-2*u);DN.W=Math.exp(-((h-0.03)**2)/0.012);
   // the sun rises in the east (+x) and sets in the west; the moon follows it round
   sunDir.set(Math.cos(a),Math.max(h,0.03),0.35).normalize();moonDir.set(-Math.cos(a),Math.max(-h,0.03),-0.3).normalize();
@@ -2739,9 +2773,9 @@ function nightFrame(dt){
   // reflections fade at night
   DN.envT-=dt;if(DN.envT<=0){DN.envT=0.5;const k=lerp(0.18,1,DN.D);scene.traverse(o=>{const m=o.material;if(!m)return;(Array.isArray(m)?m:[m]).forEach(q=>{if(q.envMapIntensity===undefined)return;if(q.userData.e0===undefined)q.userData.e0=q.envMapIntensity;q.envMapIntensity=q.userData.e0*k;});});}
   // the clock line
-  const sec=Math.floor(DN.t);if(sec!==DN.sec){DN.sec=sec;const h=DN.h,t=DN.t,mm=v=>Math.floor(v/60)+':'+String(Math.floor(v%60)).padStart(2,'0');
+  const dk=DAYS[SET.day]/10,sec=Math.floor(DN.t*dk);if(sec!==DN.sec){DN.sec=sec;const h=DN.h,t=DN.t,mm=v=>Math.floor(v/60)+':'+String(Math.floor(v%60)).padStart(2,'0');
     let s=h>0.25?'☀️ Day':h<-0.12?'🌙 Night':(t<150||t>450)?'🌅 Sunrise':'🌇 Sunset';
-    if(DN.mode==='cycle')s+=t<300?' · sunset in '+mm(300-t):' · sunrise in '+mm(600-t);else s+=DN.mode==='day'?' · always day':' · always night';
+    if(DN.mode==='cycle')s+=t<300?' · sunset in '+mm((300-t)*dk):' · sunrise in '+mm((600-t)*dk);else s+=DN.mode==='day'?' · always day':' · always night';
     const e=$('tline');if(e.textContent!==s)e.textContent=s;}}
 function setTime(v){const e=$('timeSel');
   if(v==='day'||v==='night'){DN.mode=v;toast(v==='day'?'Always day':'Always night');return;}
@@ -2854,8 +2888,8 @@ function ftStep(dt){for(const f of FT){if(f.rest)continue;const lim=Math.PI/2-0.
 
 // ---------- fire: houses, buildings and trees catch fire, burn, and end up black ----------
 const BURN=[];
-function burnTree(T){if(T.burn)return;if(BURN.length>=14)return;T.burn={t:0,dur:rnd(22,32),done:false};BURN.push({kind:'tree',T,t:0,dur:T.burn.dur,cT:0,sT:rnd(2,4)});}
-function burnB(B,px,pz){if(B.burn||BURN.length>=14)return;B.burn={px,pz};BURN.push({kind:'bld',B,px,pz,t:0,dur:B.kind==='city'?55:45,cT:0,sT:3,R:B.kind==='city'?11:99});}
+function burnTree(T){if(!SET.fire||T.burn)return;if(BURN.length>=14)return;T.burn={t:0,dur:rnd(22,32),done:false};BURN.push({kind:'tree',T,t:0,dur:T.burn.dur,cT:0,sT:rnd(2,4)});}
+function burnB(B,px,pz){if(!SET.fire||B.burn||BURN.length>=14)return;B.burn={px,pz};BURN.push({kind:'bld',B,px,pz,t:0,dur:B.kind==='city'?55:45,cT:0,sT:3,R:B.kind==='city'?11:99});}
 function treeFirePt(T){if(T.f){const f=T.f,k=rnd(0.8,5.5)*T.s*Math.sin(f.th+0.15),p=f.g.position;return[p.x+f.dx*k+rnd(-0.8,0.8),p.y+rnd(0.1,1.2)+Math.cos(f.th)*k*0.8,p.z+f.dz*k+rnd(-0.8,0.8)];}
   return[T.x+rnd(-1.4,1.4)*T.s,T.b+rnd(2.3,6.5)*T.s,T.z+rnd(-1.4,1.4)*T.s];}
 function burnStep(dt){let budget=9;
@@ -2990,11 +3024,11 @@ function destructHit(o,cx,cz,n,s){const dx=-n[0],dz=-n[1],sp=Math.hypot(S.vx,S.v
   if(o.mb){if(s<1.5)return false;const M=o.mb;o.dead=true;M.saved=[['post',M.i1],['mbox',M.i2]].map(([k,i])=>{const im=NBIM[k],a=im.instanceMatrix.array.slice(i*16,i*16+16);im.setMatrixAt(i,ZM);im.instanceMatrix.needsUpdate=true;return[im,i,a];});MBOX.push(o);
     const m=new THREE.Mesh(PG,new THREE.MeshLambertMaterial({color:0x2a2a2a}));m.scale.set(0.32,0.28,0.5);m.position.set(M.x,1,M.z);scene.add(m);debris.push({m,vx:dx*sp*0.7+rnd(-1,1),vy:rnd(3,6),vz:dz*sp*0.7+rnd(-1,1),wx:rnd(-8,8),wy:rnd(-4,4),wz:rnd(-8,8)});S.vx*=0.96;S.vz*=0.96;return true;}
   if(o.hyd){if(s<1.5)return false;hydrantBreak(o.hyd,dx,dz,sp);S.vx*=0.92;S.vz*=0.92;return true;}
-  if(o.tree){if(s<5.5)return false;treeFall(o.tree,dx,dz,s,fast);S.vx*=s>=20?0.72:0.5;S.vz*=s>=20?0.72:0.5;S.w*=0.6;damage(cx,cz,n[0],n[1],Math.min(19,s*0.55),o);if(fast){ignite();toast(Math.round(sp*3.6)+' km/h · the car and the tree are on fire!');}return true;}
+  if(o.tree){if(s<5.5)return false;treeFall(o.tree,dx,dz,s,fast);S.vx*=s>=20?0.72:0.5;S.vz*=s>=20?0.72:0.5;S.w*=0.6;damage(cx,cz,n[0],n[1],Math.min(19,s*0.55),o);if(fast){ignite();toast(Math.round(sp*3.6)+(SET.fire?' km/h · the car and the tree are on fire!':' km/h · you flattened a tree!'));}return true;}
   const B=o.brk||o.brkB;if(!B)return false;const city=B.kind==='city',th=o.brkB?4.5:city?9:6;if(s<th)return false;
   const R=o.brkB?0.8+s*0.08:(city?1.4:1.6)+s*(city?0.09:0.12);knock(B,cx,S.y+0.8,cz,dx,dz,s,B.tower?R*1.6:R);
   const k=o.brkB?0.82:city?0.45:0.6;S.vx*=k;S.vz*=k;S.w*=0.6;damage(cx,cz,n[0],n[1],Math.min(19.5,s*(o.brkB?0.4:0.6)),o);
-  if(fast){ignite();burnB(B,cx,cz);toast(Math.round(sp*3.6)+' km/h · the car crashed and burned, and set the '+(city?'building':'house')+' on fire!');}
+  if(fast){ignite();burnB(B,cx,cz);toast(Math.round(sp*3.6)+' km/h · '+(SET.fire?'the car crashed and burned, and set the '+(city?'building':'house')+' on fire!':'big crash into the '+(city?'building':'house')+'!'));}
   return true;}
 // the tornado tears through trees, hydrants and houses
 let torDT=0;
@@ -3076,14 +3110,14 @@ function volBombs(dt){const L=VOL.bombs;let w=0;
       const g=groundAt(p.x,p.z,p.y);if(p.y<=g+b.s*0.4){p.y=g+b.s*0.4;b.land=b.t;for(let i=0;i<5;i++)emit(3,p.x+rnd(-.5,.5),p.y+0.3,p.z+rnd(-.5,.5),rnd(-1,1),rnd(1,2.5),rnd(-1,1),rnd(0.35,0.6),rnd(0.5,0.9),FIRE[i%FIRE.length]);for(let i=0;i<4;i++)emit(0,p.x,p.y+0.5,p.z,rnd(-1,1),rnd(1,2),rnd(-1,1),0.6,2,0x4a4440);}}
     else{const k=clamp((b.t-b.land)/9,0,1);_bc.copy(_hot).lerp(_cool,k);b.m.material.color.copy(_bc);if(k<0.6&&Math.random()<0.06)emit(0,p.x,p.y+0.4,p.z,0,1.2,0,0.4,1.5,0x5a5450);}
     if(!b.hit&&(!b.land||b.t-b.land<3)&&Math.abs(p.x-S.x)<2.6&&Math.abs(p.z-S.z)<2.6&&Math.abs(p.y-(S.y+0.7))<1.6+b.s/2){b.hit=true;const nx=S.x-p.x,nz=S.z-p.z,nl=Math.hypot(nx,nz)||1;
-      damage(p.x,p.z,nx/nl,nz/nl,10+b.s*6,null);crashSound(9);if(!S.wet){ignite();toast('Hit by a lava bomb! The car is on fire');}}
+      damage(p.x,p.z,nx/nl,nz/nl,10+b.s*6,null);crashSound(9);if(!S.wet){ignite();toast('Hit by a lava bomb!'+(SET.fire?' The car is on fire':''));}}
     if(b.t>26||p.y<-50){scene.remove(b.m);b.m.material.dispose();continue;}L[w++]=b;}
   L.length=w;}
 // once per physics step: the vent walls, the lava, and thin ice
 function volStep(dt){
   const dx=S.x-V.x,dz=S.z-V.z,d=Math.hypot(dx,dz)||1;
   if(d<V.rv+1.5&&S.y<V.bowl-0.5){const m=V.rv-1.5;if(d>m){const nx=dx/d,nz=dz/d;S.x=V.x+nx*m;S.z=V.z+nz*m;const vn=S.vx*nx+S.vz*nz;if(vn>0){S.vx-=vn*nx*1.3;S.vz-=vn*nz*1.3;}}
-    if(S.y<V.LV+0.4){if(!S.lava){S.lava=true;S.sunk=true;S.wet=false;S.air=null;if(!(S.fire>0)){S.fire=0.001;S.charT=0;}for(const z of['f','r','l','ri'])S.dmg[z]=100;S.totaled=true;apOff(false);
+    if(S.y<V.LV+0.4){if(!S.lava){S.lava=true;S.sunk=true;S.wet=false;S.air=null;if(SET.fire&&!(S.fire>0)){S.fire=0.001;S.charT=0;}for(const z of['f','r','l','ri'])S.dmg[z]=100;S.totaled=true;apOff(false);
         for(let i=0;i<40;i++)emit(i%2?1:3,S.x+rnd(-2,2),V.LV+0.3,S.z+rnd(-2,2),rnd(-4,4),rnd(3,10),rnd(-4,4),rnd(0.2,0.5),rnd(0.8,1.6),i%2?0xff8a1c:FIRE[i%FIRE.length]);crashSound(12);toast('🌋 Into the lava! The car is melting · press R');}
       const k=Math.exp(-4*dt);S.vx*=k;S.vz*=k;S.w*=k;}}
   // thin ice: a hard landing breaks through
@@ -3214,7 +3248,7 @@ function hurl(p,cx,cy,cz,dx,dz,s,q){const T=p.T;if(p.k==='melon'&&s>4&&Math.rand
   freePc(p,dx*s*k*rnd(0.55,1)+ox/l*sd+rnd(-1,1),rnd(0.4,1.4)+s*rnd(0.02,0.16)*k,dz*s*k*rnd(0.55,1)+oz/l*sd+rnd(-1,1),clamp(s*0.45,2,11),Math.min(0.12,q*0.06));}
 // called from the car's own collision code; true = the car goes through
 function toyCarHit(o,cx,cz,n,s){const T=o.toy;if(s<T.th)return false;const dx=-n[0],dz=-n[1],sp=Math.hypot(S.vx,S.vz);toyHit(T,cx,S.y+0.7,cz,dx,dz,s);S.vx*=T.keep;S.vz*=T.keep;S.w*=0.7;
-  if(T.hard>0)damage(cx,cz,n[0],n[1],Math.min(19,s*T.hard),o);if(T.hard<0.2&&s>6)crashSound(s*0.3);if(T.kind==='bld'&&sp>=FIREV&&s>=12){ignite();toast(Math.round(sp*3.6)+' km/h · the car crashed and burned!');for(let i=0;i<30;i++)emit(3,cx+rnd(-2,2),rnd(0.3,3),cz+rnd(-2,2),rnd(-1,1),rnd(2,5),rnd(-1,1),rnd(0.5,1.2),rnd(0.6,1.4),FIRE[(Math.random()*FIRE.length)|0]);}return true;}
+  if(T.hard>0)damage(cx,cz,n[0],n[1],Math.min(19,s*T.hard),o);if(T.hard<0.2&&s>6)crashSound(s*0.3);if(T.kind==='bld'&&sp>=FIREV&&s>=12){ignite();toast(Math.round(sp*3.6)+(SET.fire?' km/h · the car crashed and burned!':' km/h · big crash!'));if(SET.fire)for(let i=0;i<30;i++)emit(3,cx+rnd(-2,2),rnd(0.3,3),cz+rnd(-2,2),rnd(-1,1),rnd(2,5),rnd(-1,1),rnd(0.5,1.2),rnd(0.6,1.4),FIRE[(Math.random()*FIRE.length)|0]);}return true;}
 // the car keeps pushing through the pieces
 function toyCar(){if(!running||S.sunk||S.tor)return;const v=Math.hypot(S.vx,S.vz);if(v<0.6)return;const C=carBox(),ux=S.vx/v,uz=S.vz/v;let hits=0,snd=null,slow=1;
   for(const T of TOYS){const r=T.rad+(T.broken?26:4);if(Math.abs(S.x-T.x)>r||Math.abs(S.z-T.z)>r||(!T.broken&&T.st.length))continue;
@@ -3406,11 +3440,47 @@ function drvDraw(integ,v){const c=dctx,W=dcv.width,H=dcv.height;if(!W||!H)return
     c.fillStyle='#fff';rr(c,bx,by,tw,24,10);c.fill();c.beginPath();c.moveTo(bx+tw*0.3,by+22);c.lineTo(bx+tw*0.22,by+32);c.lineTo(bx+tw*0.45,by+22);c.fill();
     c.fillStyle='#1a1d24';c.fillText(DRV.bub,bx+tw/2,by+12.5);c.restore();c.textBaseline='alphabetic';}}
 
+// ---------- settings menu ----------
+// switching a kind of traffic off empties its list, so nothing in the world sees, hits or waits for it any more
+const KINDS={cars:[npcs,npcs.slice()],trucks:[TRK,TRK.slice()],bikes:[CYC,CYC.slice()]};
+function setKind(k,on){const [A,all]=KINDS[k];if(on===A.length>0)return;
+  if(!on){for(const o of all){if(k==='cars')o.grp.visible=false;else if(k==='trucks'){tkClean(o);o.cab.grp.visible=o.trl.grp.visible=false;}else{if(o.state!=='ride')cycRestore(o);o.g.visible=false;}}A.length=0;return;}
+  A.push(...all);
+  if(k==='cars'){A.forEach(resetNpc);HWT.x=1e9;}
+  else if(k==='trucks')for(const t of A)for(let i=0;i<6;i++){resetTruck(t,t.R0,t.sh+i*40);if(Math.min(Math.hypot(t.cab.x-S.x,t.cab.z-S.z),Math.hypot(t.trl.x-S.x,t.trl.z-S.z))>35)break;}
+  else{resetCyc();for(const c of A)if(Math.hypot(c.x-S.x,c.z-S.z)<12){c.s+=30;cycPlace(c);c.th=c.thT;}}}
+function fireOut(){if(S.fire>0||charAmt>0){S.fire=0;charAmt=0;deform.forEach(recolor);}
+  for(const n of KINDS.cars[1])if(n.fire>0){n.fire=0;n.pm.color.copy(n.col);}for(const t of KINDS.trucks[1])if(t.fire>0){t.fire=0;t.pm.color.copy(t.pc);}
+  for(const F of BURN)F.t=F.dur;for(const p of pool)if(p.type===3){p.life=0;p.m.visible=false;}}
+function setApply(){npcsOn=SET.cars||SET.trucks;for(const k in KINDS)setKind(k,SET[k]);if(!SET.fire)fireOut();DN.sec=-1;
+  try{localStorage.setItem('blockyard-settings',JSON.stringify(SET));}catch(e){}setDraw();}
+function setDraw(){const N={fire:'🔥 Fire',cars:'🚗 Cars',trucks:'🚛 Semi-trucks',bikes:'🚲 Cyclists'};
+  document.querySelectorAll('#set [data-s]').forEach(b=>{const k=b.dataset.s;b.innerHTML=N[k]+': <b>'+(SET[k]?'ON':'OFF')+'</b>';b.setAttribute('aria-checked',SET[k]);});
+  const t=DAYS[SET.day]+' minutes';$('sDay').value=SET.day;$('sDay').setAttribute('aria-valuetext',t);$('sDayT').textContent='Day length: '+t;
+  $('sNote').textContent=DN.mode==='cycle'?(running?'Game paused':'Set up your world'):'Time is set to '+(DN.mode==='day'?'Always day':'Always night')+', so day length waits';}
+function setOpen(){if(paused)return;paused=true;for(const k in K)K[k]=0;PAD.last={};honkStop();if(AC&&AC.state==='running')AC.suspend();setDraw();$('set').showModal();$('sDone').focus({preventScroll:true});}
+function setClose(){if($('set').open)$('set').close();}
+$('set').addEventListener('close',()=>{paused=false;if(AC&&AC.state==='suspended')AC.resume();if(document.activeElement)document.activeElement.blur();});
+$('set').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b){SET[b.dataset.s]=!SET[b.dataset.s];setApply();}});
+$('sDay').addEventListener('input',e=>{SET.day=+e.target.value;setApply();});
+$('sDone').onclick=setClose;$('bSet').onclick=$('goSet').onclick=setOpen;
+// while the menu is open the game must not hear the keys; letting go of one still counts
+addEventListener('keydown',e=>{if(paused)e.stopImmediatePropagation();else if(e.code==='Escape'&&!e.repeat){e.preventDefault();setOpen();}},true);
+// controller: d-pad moves, A picks, left and right slide the day length, B or the left stick click closes
+function setPad(down,a,b){const L=[...document.querySelectorAll('#set input,#set button')],i=L.indexOf(document.activeElement),go=j=>L[clamp(j,0,L.length-1)].focus(),sl=i===0;
+  if(down(b)||down(10)){setClose();return;}
+  if(down(12))go(i<0?0:i===5?3:i<3?0:i-2);if(down(13))go(i<0?0:i===0?1:i>=3?5:i+2);
+  for(const [q,d] of[[14,-1],[15,1]])if(down(q)){if(sl){SET.day=clamp(SET.day+d,0,4);setApply();}else go(clamp(i+d,1,5));}
+  if(down(a)&&i>0)L[i].click();}
+setApply();
+
 // ---------- frame ----------
 const camPos=new THREE.Vector3(),camLook=new THREE.Vector3(),camCar=new THREE.Vector3();let last=performance.now(),acc=0;
 spawn();
 function frame(now){
-  requestAnimationFrame(frame);padPoll();tiltApply();
+  requestAnimationFrame(frame);padPoll();
+  if(paused){last=now;renderer.render(scene,camera);return;}
+  tiltApply();
   let dt=clamp((now-last)/1000,0,0.05);last=now;
   if(running){acc+=dt;let n=0;while(acc>=DT&&n<12){step(DT);acc-=DT;n++;}if(n>=12)acc=0;}
   const f=fwd(S.th),l=lat(S.th),vf=S.vx*f[0]+S.vz*f[1],sp=Math.hypot(S.vx,S.vz);
@@ -3433,7 +3503,7 @@ function frame(now){
   // effects
   if(running&&S.ground&&Math.abs(S.y)<0.01&&!S.wet&&S.slip>3.2&&sp>3)for(const w of wheels){if(w.off||(w.front&&!K.down))continue;skid(S.x+l[0]*w.x+f[0]*w.z,S.z+l[1]*w.x+f[1]*w.z,S.th);}
   if(running&&S.ground&&sp>2)wheels.forEach(w=>{if(w.off&&Math.random()<0.6)emit(1,S.x+l[0]*w.x+f[0]*w.z,0.1,S.z+l[1]*w.x+f[1]*w.z,rnd(-2,2)-S.vx*0.3,rnd(1,3),rnd(-2,2)-S.vz*0.3,0.06,0.4,0xffd060);});
-  const sm=S.dmg.f;if(sm>45&&Math.random()<(sm-40)/90){const hx=S.x+f[0]*1.7,hz=S.z+f[1]*1.7;emit(0,hx+rnd(-.3,.3),S.y+1,hz+rnd(-.3,.3),rnd(-.3,.3),rnd(0.8,1.6),rnd(-.3,.3),0.25,rnd(1.5,2.5),sm>80?0x333333:0x9a9a9a);}
+  const sm=S.dmg.f;if(sm>45&&Math.random()<(sm-40)/(SET.fire?90:1500)){const hx=S.x+f[0]*1.7,hz=S.z+f[1]*1.7;emit(0,hx+rnd(-.3,.3),S.y+1,hz+rnd(-.3,.3),rnd(-.3,.3),rnd(0.8,1.6),rnd(-.3,.3),SET.fire?0.25:0.13,rnd(1.5,2.5),sm>80&&SET.fire?0x333333:0x9a9a9a);}
   // fire, water and trail dust
   let fireLvl=0;
   if(running&&S.fire>0){S.fire+=dt;const fi=S.fire<50?1:Math.max(0.3,1-(S.fire-50)/40),D0=S.dmg;fireLvl=fi;
@@ -3485,7 +3555,7 @@ function frame(now){
   const D=S.dmg;$('zF').setAttribute('fill',zoneCol(D.f));$('zR').setAttribute('fill',zoneCol(D.r));$('zL').setAttribute('fill',zoneCol(D.l));$('zRi').setAttribute('fill',zoneCol(D.ri));
   $('integ').textContent=Math.round(100-(D.f+D.r+D.l+D.ri)/4)+'%';
   if(C.thr){const gp=Math.round(S.gas*100);$('gas').textContent=gp+'%';$('gasb').style.width=gp+'%';}
-  const pw=S.sunk?0:Math.round((D.f>=100?0.12:1-D.f/100*0.75)*100);{const st=S.fire>0?'ON FIRE':S.sunk?'ENGINE FLOODED':S.wet?'IN THE WATER':'',se=$('status');if(se.textContent!==st){se.textContent=st;se.hidden=!st;}}$('pw').textContent=pw+'%';$('pwb').style.width=pw+'%';$('pwb').style.background=zoneCol(100-pw);
+  const pw=S.sunk?0:Math.round((D.f>=100?0.12:1-D.f/100*0.75)*100);{const st=S.fire>0?'ON FIRE':S.lava?'MELTED':S.sunk?'ENGINE FLOODED':S.wet?'IN THE WATER':'',se=$('status');if(se.textContent!==st){se.textContent=st;se.hidden=!st;}}$('pw').textContent=pw+'%';$('pwb').style.width=pw+'%';$('pwb').style.background=zoneCol(100-pw);
   if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').style.opacity=0;}
   mc.drawImage(mapBg,0,0);for(const n of npcs){if(!npcsOn)break;mc.fillStyle=n.fire?'#ff8a1f':n.mode==='wreck'?'#ff3b30':'#ffffff';mc.fillRect((n.x+WX)*MS-5,(n.z+WZ)*MS-5,10,10);}
   if(npcsOn)for(const t of TRK){mc.fillStyle=t.mode==='wreck'?'#ff3b30':'#ffb020';mc.save();mc.translate((t.trl.x+WX)*MS,(t.trl.z+WZ)*MS);mc.rotate(-t.trl.th);mc.fillRect(-5,-11,10,22);mc.restore();}
