@@ -103,6 +103,7 @@ body.pad #touch,body.pad #tthr,body.pad #thonk{display:none!important}
 @media(max-width:1180px){#top kbd{display:none}}@media(max-height:720px){#top2{display:none}#alt{bottom:206px}}@media(min-width:601px){#dmg{width:186px}#top{max-width:calc(100% - 216px)}}@media(max-width:600px){#tline{display:none}}@media(max-height:500px){#xyz{font-size:12px}#dmg svg{height:84px}#map{width:112px;height:112px}#mapbox{padding:6px}#help,#top .brand small,#bDrv,#bProps{display:none}#top{gap:6px}#top button,#top select{min-height:34px;font-size:13px}}@media(pointer:coarse) and (min-width:601px) and (min-height:501px){#help{display:none}#speed{left:190px}#alt#alt{bottom:104px}#mapbox{bottom:104px}}
 #bFree{position:fixed;right:12px;top:330px;padding:0 12px;white-space:nowrap}#bFree.on{background:#3e8cff;color:#fff;box-shadow:0 4px 0 #1f5fc4}#c{cursor:grab}#speed,#alt,#top{pointer-events:none}#top>*{pointer-events:auto}@media(max-width:600px),(max-height:500px){#bFree{min-height:38px;font-size:13px;padding:0 10px}}
 #bFull{width:44px;padding:0;font-size:20px}#bFull.on{background:var(--acc)}@media(max-width:600px){#bFull{width:36px}#goFull#goFull{flex:0 0 46px!important;min-width:0;padding:0;font-size:20px}#goFull span,#top .brand{display:none}#start .go{flex-wrap:nowrap!important}#goSet{white-space:nowrap}#goSet#goSet{flex:0 0 auto!important;padding:0 10px}#start#start #goH{min-width:0;padding:0 8px}}
+#touch #tStop{background:#e5342b;color:#fff;font-size:19px;font-weight:800;padding:0;letter-spacing:.02em;box-shadow:0 4px 0 #8f1710}#touch #tStop.on{background:#ff8a80;color:#5c0d08}@media(max-width:600px){#touch #tStop{font-size:15px}}
 </style>
 </head>
 <body>
@@ -146,7 +147,7 @@ body.pad #touch,body.pad #tthr,body.pad #thonk{display:none!important}
 <div id="thonk"><button data-h aria-label="Honk">📣</button></div>
 <div id="mapbox" class="tile"><canvas id="map" width="600" height="600"></canvas><div id="help"><b>W/↑</b> drive · <b>S/↓</b> brake · <b>A D</b> steer · <b>Space</b> handbrake · <b>Q</b> honk · <b>M</b> sound · <b>I</b> driver cam · <b>drag</b> look around · <b>Z</b> free cam<div id="extra"></div></div></div>
 <div id="tthr"><button data-k="boost" data-t aria-label="Thruster boost">Boost</button><button data-k="hover" data-t aria-label="Hover">Hover</button><button data-a="flip" data-t aria-label="Flip">Flip</button><button data-a="jump" aria-label="Jump">Jump</button></div>
-<div id="touch"><div><button data-k="left" aria-label="Steer left">◀</button><button data-k="right" aria-label="Steer right">▶</button></div><div><button data-k="hb" aria-label="Handbrake">⏸</button><button data-k="down" aria-label="Brake">▼</button><button data-k="up" aria-label="Drive">▲</button></div></div>
+<div id="touch"><div><button data-k="left" aria-label="Steer left">◀</button><button data-k="right" aria-label="Steer right">▶</button></div><div><button data-k="sb" id="tStop" aria-label="Super brake">STOP</button><button data-k="down" aria-label="Brake">▼</button><button data-k="up" aria-label="Drive">▲</button></div></div>
 <div id="start">
   <div class="card">
     <h1>Blockyard <span>Crash</span></h1>
@@ -162,7 +163,7 @@ body.pad #touch,body.pad #tthr,body.pad #thonk{display:none!important}
     <div class="lab">Where to start</div>
     <div id="plStart" class="chips"><button data-p="barn" class="ghost">🐮 Barnyard</button><button data-p="main" class="ghost">🏪 Main Street</button><button data-p="camp" class="ghost">🏕️ Campground</button><button data-p="cats" class="ghost">🐱 Cat garden</button><button data-p="fuji" class="ghost">🗻 Mount Fuji</button><button data-p="flowers" class="ghost">🌷 Flower field</button><button data-p="hwy">🛣️ Highway</button><button data-p="coast" class="ghost">🌊 Coast highway</button><button data-p="lot" class="ghost">💥 Crash lot</button><button data-p="bridge" class="ghost">🌉 Lakeside jump</button><button data-p="volcano" class="ghost">🌋 Volcano</button><button data-p="forest" class="ghost">🌲 Forest trail</button><button data-p="city" class="ghost">🏙️ City</button></div>
     <div class="go"><button id="goH">Start driving</button><button id="goFull" class="ghost" style="flex:0 1 150px" hidden>⛶<span> Full screen</span></button><button id="goSet" class="ghost" style="flex:0 1 130px">☰ Settings</button></div>
-    <details><summary>Controls</summary><div class="keys"><b>W / ↑</b><span>Accelerate</span><b>S / ↓</b><span>Brake, then reverse</span><b>A D / ← →</b><span>Steer</span><b>Space</b><span>Handbrake (drift)</span><b>Q</b><span>Honk the horn</span><b>H · L · B</b><span>Go to highway · crash lot · tower (more places in the Go to menu)</span><b>E · R</b><span>Fix right here · repair and go back to the start</span><b>Drag · pinch / scroll</b><span>Look around · zoom (the view swings back once you drive)</span><b>Z</b><span>Free cam: the view stays where you put it</span><b>C · T</b><span>Camera · reset props and traffic</span><b>1–7 · N</b><span>Switch car</span><b>Shift · J · K · F</b><span>Roadster thrusters: boost · jump · hover (hold) · backflip</span><b>J</b><span>U9 suspension hop</span><b>I · O · M</b><span>Driver window · next driver · sound</span><b>Esc</b><span>Settings (☰ button)</span><b>G</b><span>All traffic on or off</span></div></details>
+    <details><summary>Controls</summary><div class="keys"><b>W / ↑</b><span>Accelerate</span><b>S / ↓</b><span>Brake, then reverse</span><b>A D / ← →</b><span>Steer</span><b>Space</b><span>Handbrake (drift)</span><b>S + Space</b><span>Super brake, same as the red STOP button: stops fast and catches a slide</span><b>Q</b><span>Honk the horn</span><b>H · L · B</b><span>Go to highway · crash lot · tower (more places in the Go to menu)</span><b>E · R</b><span>Fix right here · repair and go back to the start</span><b>Drag · pinch / scroll</b><span>Look around · zoom (the view swings back once you drive)</span><b>Z</b><span>Free cam: the view stays where you put it</span><b>C · T</b><span>Camera · reset props and traffic</span><b>1–7 · N</b><span>Switch car</span><b>Shift · J · K · F</b><span>Roadster thrusters: boost · jump · hover (hold) · backflip</span><b>J</b><span>U9 suspension hop</span><b>I · O · M</b><span>Driver window · next driver · sound</span><b>Esc</b><span>Settings (☰ button)</span><b>G</b><span>All traffic on or off</span></div></details>
     <details><summary>About this game</summary><p>A 500 × 500 block world with an ocean coast, a winding coast highway with an arch bridge over a canyon, a beach, farms with corn and grape vines, wind turbines, a highway with a bypass around the jump, a raised freeway loop with on-ramps, off-ramps and flyovers, a jump ramp, a crash lot with a Smash Alley full of things to break, a 10-story tower with an open roof, a hilly forest with winding, branching dirt trails and a big cliff to climb and drive off, Lakeside, a suburb of houses, a long lake bridge with no guard rails and an exit to a huge jump over the water, a pier to drive off, cyclists on the forest trails, a city with traffic lights, and a garden where a family of cats lives. Ten semi-trucks haul containers around the world, and sometimes one turns too fast and tips over. You can drive one yourself: pick the Tesla Semi and take the bends slowly. Crash hard enough and cars catch fire (you can turn fire off in Settings). In the rain every street gets wet and slippery, floods build up and cars hydroplane. There are two pickup trucks to drive, a gas-powered Ford F-150 and an electric Tesla Cybertruck. A barnyard next to the farms has cows, horses, donkeys, goats, sheep, pigs, chickens, ducks, geese, turkeys and two farm dogs: stop and honk for feeding time. Squirrels live along the forest trails and run up the trees when a car comes. No animal can be hurt: they always jump clear. There is a campground in the south you can plow through, and a cat garden where fifteen cats chase balls and a laser dot and come running for treats when you stop and honk. There is a snow-capped Mount Fuji with a spiral road to the top and tunnels through its foot, a flower field you can drive through, and a wheat farm with a flour mill. There is a Main Street full of shops and restaurants, a school with a playground, a Tesla Supercharger and a gas station: the battery or the gas runs down while you drive, so park at a charger or a pump to fill up (or turn that off in Settings). Pick the weather: rain, thunderstorm, snow, hail or a tornado.</p></details>
   </div>
 </div>
@@ -1912,7 +1913,7 @@ function sdStart(k){let D=SPAWNS[k];if(!D)return;D=spOf(k);if(D.dx!=null)D={x:D.
   if(PT.mode==='tow'&&Math.hypot(S.vx,S.vz)<4){const a=rAt(R,9),b=rAt(R,13),h=Math.atan2(b[0]-a[0],b[1]-a[1]);if(Math.cos(h-S.th)<-0.3){Object.assign(S,{x:a[0],z:a[1],th:h,vx:0,vz:0,w:0,steer:0,y:groundAt(a[0],a[1],S.y+1)});ptReset();}}
   Object.assign(AP,{on:true,mode:'dest',R,s:0,t:0,up:0,dn:0,steer:S.steer,rev:false,revT:0,stuckT:0,replan:0,dest:D,name:placeName(k)});apUI();toast('Self driving to '+AP.name+' · steer or brake to take over');}
 function apStep(dt){if(!AP.on)return;
-  if(K.down||K.left||K.right||K.hb){apOff(true,(AP.mode==='dest'?'Self drive':'Autopilot')+' off: you took over');askWhy();return;}
+  if(K.down||K.left||K.right||K.hb||K.sb){apOff(true,(AP.mode==='dest'?'Self drive':'Autopilot')+' off: you took over');askWhy();return;}
   if(S.tor||S.sunk||S.wet||S.totaled){apOff(true,AP.mode==='dest'?'Self drive off':'Autopilot off');return;}
   if(!S.ground){AP.up=AP.dn=0;return;}
   if(--AP.t>0)return;AP.t=6;const dT=6*DT;
@@ -3414,7 +3415,7 @@ function fvFrame(dt,P,L,rig,sp){
   // on an iPad a downward swipe can close full screen, so keep the system from reading camera drags as swipes
   for(const t of['touchstart','touchmove'])$('c').addEventListener(t,e=>{if(e.cancelable)e.preventDefault();},{passive:false});}
 // ---------- input ----------
-const K={up:0,down:0,left:0,right:0,hb:0,boost:0,hover:0};
+const K={up:0,down:0,left:0,right:0,hb:0,sb:0,boost:0,hover:0};
 const map={KeyW:'up',ArrowUp:'up',KeyS:'down',ArrowDown:'down',KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right',Space:'hb',ShiftLeft:'boost',ShiftRight:'boost',KeyK:'hover'};
 addEventListener('keydown',e=>{if(map[e.code]){K[map[e.code]]=1;e.preventDefault();}
   if(e.repeat||!running)return;if(e.code==='KeyJ')want.jump=1;if(e.code==='KeyF')want.flip=1;if(/^Digit[1-7]$/.test(e.code)){if(TK.t>0&&camMode===3&&+e.code[5]<5)answerWhy(+e.code[5]-1);else selectCar(+e.code[5]-1);}if(e.code==='KeyN')selectCar((CARS.indexOf(C)+1)%CARS.length);if(e.code==='KeyR')repair();if(e.code==='KeyE')repairHere();if(e.code==='KeyC')cycleCam();if(e.code==='KeyV')setCam(camMode===3?0:3);if(e.code==='KeyP')toggleAP();if(e.code==='KeyT'){resetProps();resetNpcs();resetCyc();resetDestruct();toast('World reset: houses, trees, roads, props and traffic');}if(e.code==='KeyQ')honkStart();if(e.code==='KeyG')toggleTraffic();if(e.code==='KeyM')toggleMute();if(e.code==='KeyH')goTo('hwy');if(e.code==='KeyL')goTo('lot');if(e.code==='KeyB')goTo('twr');});
@@ -3504,12 +3505,12 @@ function step(dt){
   const f=fwd(S.th),l=lat(S.th);let vf=S.vx*f[0]+S.vz*f[1],vl=S.vx*l[0]+S.vz*l[1];
   const pf=S.sunk?0:S.dmg.f>=100?0.12:1-S.dmg.f/100*0.75,offF=wheels.filter(w=>w.off&&w.front).length,offR=wheels.filter(w=>w.off&&!w.front).length;
   let Fx=0;
-  const semi=C.semi,mf=semi?20:1,tow=S.tip?0:1,gU=(AP.on?AP.up:K.up)*tow,gD=(AP.on?AP.dn:K.down)*tow;
+  const semi=C.semi,mf=semi?20:1,SB=(K.sb||K.hb&&K.down)&&!S.tip,hbk=K.hb&&!SB,tow=S.tip||SB?0:1,gU=(AP.on?AP.up:K.up)*tow,gD=(AP.on?AP.dn:K.down)*tow;
   if(gU){if(vf<-0.5)Fx=BRK*gU;else if(vf<VMAX)Fx=Math.min(C.maxF,C.P/Math.max(Math.abs(vf),1))*pf*gU*(enOut()?(vf<7?0.3:0):1);}
   else if(gD){if(vf>0.5)Fx=-BRK*gD;else if(vf>(semi?-3.5:-11)&&(!AP.on||AP.rev))Fx=-Math.min(6000*(semi?12:1),C.maxF)*pf*(AP.on?gD:1);}
   else if(Math.abs(vf)>0.3)Fx=-1400*mf*Math.sign(vf);
   enUse(S.ground&&(gU||gD)?Fx*vf:0,dt);
-  if(K.hb&&Math.abs(vf)>0.3)Fx-=3500*mf*Math.sign(vf);
+  if(hbk&&Math.abs(vf)>0.3)Fx-=3500*mf*Math.sign(vf);
   if(S.ground&&inFor(S.x,S.z)){const hf=hillAt(S.x+f[0],S.z+f[1]),hb=hillAt(S.x-f[0],S.z-f[1]);if(Math.abs(hf-hb)<1.6)Fx-=M*9.81*(hf-hb)/2;}
   if(S.ground&&S.x<CO.x1){const hf=groundAt(S.x+f[0],S.z+f[1],S.y+0.5),hb=groundAt(S.x-f[0],S.z-f[1],S.y+0.5);if(Math.abs(hf-hb)<2.6)Fx-=M*9.81*0.85*(hf-hb)/2;}
   if(S.ground&&(volIn(S.x,S.z)||fjIn(S.x,S.z))){const hf=groundAt(S.x+f[0],S.z+f[1],S.y+3),hb=groundAt(S.x-f[0],S.z-f[1],S.y+3);if(Math.abs(hf-hb)<3)Fx-=M*9.81*0.8*(hf-hb)/2;}
@@ -3526,10 +3527,10 @@ function step(dt){
     const fl=wheels[0].bend,fr=wheels[1].bend,del=S.steer+(fl-fr)*0.35+Math.sin(performance.now()/90)*(fl+fr)*0.03*Math.min(1,sp/10);
     const vwl=-Math.sin(del)*vf+Math.cos(del)*(vl+S.w*A),gF=C.mu*mu*M*9.81*B/(A+B)*(1-offF*0.45);
     const Ff=clamp(-60000*vwl,-gF,gF);
-    const gR=C.mu*mu*M*9.81*A/(A+B)*(K.hb?(semi?0.7:0.32):1)*Math.max(0.1,1-offR*(semi?0.2:0.45)),rd=C.rws?-C.rws*S.steer*clamp(1-sp/16,-0.15,1):0,vrl=(vl-S.w*B)*Math.cos(rd)-Math.sin(rd)*vf,Fr=clamp(-60000*vrl,-gR,gR);S.rst=rd;
+    const gR=C.mu*mu*M*9.81*A/(A+B)*(hbk?(semi?0.7:0.32):1)*Math.max(0.1,1-offR*(semi?0.2:0.45)),rd=C.rws?-C.rws*S.steer*clamp(1-sp/16,-0.15,1):0,vrl=(vl-S.w*B)*Math.cos(rd)-Math.sin(rd)*vf,Fr=clamp(-60000*vrl,-gR,gR);S.rst=rd;
     FxC=Fx-Math.sin(del)*Ff;Fl=Fr+Math.cos(del)*Ff;tq=A*Math.cos(del)*Ff-B*Fr;
     wheels.forEach(w=>{if(w.off)tq+=-w.x*2600*mf*Math.sign(vf)*Math.min(1,sp)*0.5;});
-    S.slip=Math.max(Math.abs(vrl),Math.abs(vwl)*0.8,(K.hb||(K.down&&vf>8))?sp*0.3:0);
+    S.slip=Math.max(Math.abs(vrl),Math.abs(vwl)*0.8,(hbk||(K.down&&vf>8))?sp*0.3:0,SB?Math.min(9,Math.hypot(S.vx,S.vz)*0.5):0);
     // on wet, snowy or icy roads the tyres can only push and brake so hard
     if(wmu<0.9||fd>0.02||onI){const gx=C.mu*mu*M*9.81;if(Math.abs(FxC)>gx){S.slip=Math.max(S.slip,(Math.abs(FxC)-gx)/M*0.8);FxC=clamp(FxC,-gx,gx);}}
   }else{FxC=-C.k*vf*Math.abs(vf);S.slip=0;S.w*=1-0.5*dt;}
@@ -3548,6 +3549,8 @@ function step(dt){
   if(hyd>0.3){if(!S.hydS){S.hydS=(Math.random()<.5?-1:1)*rnd(0.4,0.9);if(toastT<1.2)toast('🌊 Hydroplaning! The tires lost their grip');}S.w+=S.hydS*hyd*dt*1.5;}else if(fd<=0)S.hydS=0;
   S.accF=lerp(S.accF,FxC/M,0.03);S.accL=lerp(S.accL,Fl/M,0.03);
   S.vx+=(f[0]*FxC+l[0]*Fl)/M*dt;S.vz+=(f[1]*FxC+l[1]*Fl)/M*dt;S.w+=tq/I*dt;windPush(dt);
+  if(SB&&S.ground){const v=Math.hypot(S.vx,S.vz),g=(semi?8.5:17)*(onI?0.3:clamp(0.35+0.65*wmu,0.45,1))*(1-0.6*hyd),k=v>0?Math.max(0,v-g*dt)/v:0;S.vx*=k;S.vz*=k;
+    const wt=vf*Math.tan(S.steer)/(A+B);S.w=lerp(wt,S.w,Math.exp(-(onI?3:7)*dt));if(v<0.3)S.w=0;S.accF=lerp(S.accF,-Math.min(v,1)*g*Math.sign(vf)*0.7,0.06);}
   if(!(AP.on?AP.up:K.up)&&!(AP.on?AP.dn:K.down)&&S.ground&&WS.lift<0.05&&Math.hypot(S.vx,S.vz)<0.25){S.vx*=0.8;S.vz*=0.8;S.w*=0.8;}
   const ox=S.x,oz=S.z;S.x+=S.vx*dt;S.z+=S.vz*dt;S.th+=S.w*dt;
   if(S.x<CO.x1&&S.ground&&fwyAt(S.x,S.z,S.y)<-50){const e=coastG(S.x,S.z);if(e-S.y>0.45){const n=coastN(S.x,S.z),vn=S.vx*n[0]+S.vz*n[1];S.x=ox;S.z=oz;if(vn>0){S.vx-=1.15*vn*n[0];S.vz-=1.15*vn*n[1];S.w*=0.5;if(vn>3)damage(S.x+n[0]*1.6,S.z+n[1]*1.6,-n[0],-n[1],vn,{x:S.x+n[0]*32,z:S.z+n[1]*32,hw:30,hd:30,r:Math.atan2(n[0],n[1]),h:99,br:43});}}}
@@ -4539,7 +4542,7 @@ function frame(now){
   if(C.pick)for(const[m,k]of[[frontF,S.ext.f-CL],[rearF,CL-S.ext.r]])if(m.parent===car&&m.userData.k!==k){m.userData.k=k;for(const c of m.children){if(c===deform[0].scr||c===deform[2].scr)continue;const u=c.userData;if(u.z==null)u.z=c.position.z;c.position.z=u.z+k*0.9;}}
   wheels.forEach(w=>{if(w.off)return;if(C.air)w.pivot.position.y=w.p.y-S.lv*0.2;w.pivot.rotation.y=w.front?S.steer:S.rst||0;w.pivot.rotation.z=w.bend*Math.sign(w.x)*1.2;w.spin.rotation.x+=vf*dt/WRAD;});
   // effects
-  if(running&&S.ground&&Math.abs(S.y)<0.01&&!S.wet&&S.slip>3.2&&sp>3)for(const w of wheels){if(w.off||(w.front&&!K.down))continue;skid(S.x+l[0]*w.x+f[0]*w.z,S.z+l[1]*w.x+f[1]*w.z,S.th);}
+  if(running&&S.ground&&Math.abs(S.y)<0.01&&!S.wet&&S.slip>3.2&&sp>3)for(const w of wheels){if(w.off||(w.front&&!K.down&&!K.sb))continue;skid(S.x+l[0]*w.x+f[0]*w.z,S.z+l[1]*w.x+f[1]*w.z,S.th);}
   if(running&&S.ground&&sp>2)wheels.forEach(w=>{if(w.off&&Math.random()<0.6)emit(1,S.x+l[0]*w.x+f[0]*w.z,0.1,S.z+l[1]*w.x+f[1]*w.z,rnd(-2,2)-S.vx*0.3,rnd(1,3),rnd(-2,2)-S.vz*0.3,0.06,0.4,0xffd060);});
   const sm=S.dmg.f;if(sm>45&&Math.random()<(sm-40)/(SET.fire?90:1500)){const hx=S.x+f[0]*1.7,hz=S.z+f[1]*1.7;emit(0,hx+rnd(-.3,.3),S.y+1,hz+rnd(-.3,.3),rnd(-.3,.3),rnd(0.8,1.6),rnd(-.3,.3),SET.fire?0.25:0.13,rnd(1.5,2.5),sm>80&&SET.fire?0x333333:0x9a9a9a);}
   // fire, water and trail dust
